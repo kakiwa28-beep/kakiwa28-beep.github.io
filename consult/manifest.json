@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "글라스패밀리 고객 상담실",
+  "short_name": "글라스 상담실",
+  "description": "글라스패밀리 군포 산본점 안경사 상담 도구 — 시력·굴절, 노안·다초점, 사시·사위, 안질환, 성장기 근시·색각, 렌즈 두께·코팅, 상담 기록, 얼굴형·테 추천, 구면·비구면, UV·연령별 눈 건강, 콘택트렌즈 산소투과율 11개 모듈",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F6FA",
+  "theme_color": "#0E1F38",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>글라스패밀리 고객 상담실</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F6FA">
+<meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="글라스 상담실">
+
+<style>
+/*
+  Design Exploration (own-look.md):
+  Optical Showroom Consulting Console — built for Glass Family Sanbon (글라스패밀리 군포 산본점).
+  Cool alabaster ground (#F4F6FA) for bright optical-store legibility (easy for older presbyopia customers),
+  deep optical navy (#0E1F38) lens/eye viewport stages where light rays, blur, glare, corridors, and color shifts pop vividly.
+  Optical teal (#0A7EA4) active controls, warm brass gold (#C6923A) brand/corridor highlights, soft coral (#B93B2A) medical notices.
+  Responsive wide-screen layout (<html data-wide>) for tablet landscape, desktop view-only link, and phone.
+*/
+
+:root {
+  --bg: #F4F6FA;
+  --surface: #FFFFFF;
+  --surface-alt: #ECF0F6;
+  --stage: #0E1F38;
+  --stage-2: #162B4D;
+  --ink: #111B2B;
+  --ink-muted: #4C5B73;
+  --border: #D6DDE8;
+  --teal: #0A7EA4;
+  --teal-dark: #075F7C;
+  --teal-soft: #E3F3F8;
+  --gold: #B78328;
+  --gold-soft: #FBF4E6;
+  --danger: #B93B2A;
+  --danger-soft: #FCECE9;
+  --ok: #1E7E57;
+  --ok-soft: #E6F5EE;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 10px rgba(14, 31, 56, 0.06);
+  --font-ui: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-num: "Barlow Condensed", "Pretendard", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0B1220;
+    --surface: #131E33;
+    --surface-alt: #1A2842;
+    --stage: #070E1A;
+    --stage-2: #10203A;
+    --ink: #EEF3FA;
+    --ink-muted: #A2B2C9;
+    --border: #253654;
+    --teal: #35B0D6;
+    --teal-dark: #1E8DB0;
+    --teal-soft: #103245;
+    --gold: #E0B25A;
+    --gold-soft: #312614;
+    --danger: #F07B6B;
+    --danger-soft: #3B1E1A;
+    --ok: #46C28F;
+    --ok-soft: #123326;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+body { min-height: 100vh; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+.app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; position: sticky; top: 0; z-index: 30;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 10px; background: var(--stage);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.brand-text { min-width: 0; }
+.brand-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-sub { font-size: 12px; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.chip-btn {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface-alt);
+  font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+}
+.chip-btn.primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.chip-btn:active { transform: scale(0.97); }
+
+.workspace { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.nav-rail {
+  display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.nav-rail::-webkit-scrollbar { display: none; }
+.nav-tab {
+  min-height: 44px; padding: 8px 14px; border-radius: 12px;
+  background: var(--surface-alt); color: var(--ink-muted);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  border: 1.5px solid transparent; transition: all 0.14s ease;
+}
+.nav-tab:active { transform: scale(0.98); }
+.nav-tab.active { background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal); }
+@media (prefers-color-scheme: dark) { .nav-tab.active { color: #9CE0F5; } }
+.nav-num { font-family: var(--font-num); font-size: 14px; font-weight: 700; opacity: 0.7; }
+
+.main-content { flex: 1; min-width: 0; padding: 16px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+@media (min-width: 920px) {
+  .workspace { flex-direction: row; align-items: stretch; }
+  .nav-rail {
+    flex-direction: column; width: 256px; flex-shrink: 0;
+    border-bottom: none; border-right: 1px solid var(--border);
+    padding: 16px 12px; overflow-y: auto;
+    position: sticky; top: 63px; height: calc(100vh - 63px);
+  }
+  .nav-tab { width: 100%; justify-content: flex-start; padding: 11px 14px; font-size: 14.5px; white-space: normal; text-align: left; line-height: 1.3; }
+  .main-content { padding: 24px 28px 40px; }
+}
+
+.module { display: none; }
+.module.active { display: block; }
+.module-head { margin-bottom: 16px; }
+.module-head h1 { margin: 0 0 6px; font-size: 24px; font-weight: 800; letter-spacing: -0.025em; }
+.module-head p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+
+.consult-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 980px) {
+  .consult-grid { grid-template-columns: 1.28fr 1fr; align-items: start; }
+}
+
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); min-width: 0;
+}
+.panel + .panel { margin-top: 14px; }
+.panel-title {
+  font-size: 15px; font-weight: 800; margin: 0 0 12px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.pill {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid var(--border); background: var(--surface);
+  color: var(--ink); font-size: 13.5px; font-weight: 700; transition: all 0.12s ease;
+}
+.pill:active { transform: scale(0.97); }
+.pill.active { background: var(--stage); border-color: var(--stage); color: #fff; }
+.pill.scene-pill.active { background: var(--gold); border-color: var(--gold); color: #0E1F38; }
+@media (prefers-color-scheme: dark) {
+  .pill.active { background: var(--teal); border-color: var(--teal); color: #08121E; }
+  .pill.scene-pill.active { background: var(--gold); border-color: var(--gold); color: #08121E; }
+}
+
+.stage-box {
+  background: var(--stage); border-radius: 14px; overflow: hidden;
+  position: relative; border: 1px solid rgba(255,255,255,0.08);
+}
+.stage-caption {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: rgba(255,255,255,0.05);
+  color: #DCE7F5; font-size: 13px; font-weight: 600; gap: 8px; flex-wrap: wrap;
+}
+.badge-inline {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; background: rgba(53, 176, 214, 0.22); color: #8FE2FB;
+}
+.badge-inline.gold { background: rgba(198, 146, 58, 0.26); color: #F6D58D; }
+
+.compare-wrap {
+  position: relative; width: 100%; aspect-ratio: 16 / 10;
+  overflow: hidden; user-select: none; touch-action: none; background: #102036;
+}
+.compare-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.compare-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.compare-divider {
+  position: absolute; top: 0; bottom: 0; width: 3px;
+  background: #F6D58D; box-shadow: 0 0 12px rgba(0,0,0,0.65); pointer-events: none;
+}
+.compare-handle {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: #F6D58D; color: #0E1F38; font-weight: 900; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.45); pointer-events: none;
+}
+.compare-tag {
+  position: absolute; top: 10px; padding: 5px 10px; border-radius: 8px;
+  background: rgba(10, 20, 36, 0.8); color: #fff; font-size: 12px; font-weight: 700;
+  pointer-events: none; border: 1px solid rgba(255,255,255,0.16);
+}
+.compare-tag.left { left: 10px; }
+.compare-tag.right { right: 10px; background: rgba(10, 126, 164, 0.88); }
+
+.control-group { margin-top: 14px; }
+.control-label { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.control-val { font-family: var(--font-num); font-size: 18px; font-weight: 700; color: var(--teal); }
+
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--teal); border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(14, 31, 56, 0.35); margin-top: -10px;
+}
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); }
+input[type="range"]::-moz-range-thumb {
+  width: 26px; height: 26px; border-radius: 50%; background: var(--teal);
+  border: 3px solid #fff; box-shadow: 0 2px 6px rgba(14, 31, 56, 0.35);
+}
+
+.info-card { background: var(--surface-alt); border-radius: var(--radius-sm); padding: 13px 14px; font-size: 14px; line-height: 1.55; margin-top: 12px; }
+.gold-box { background: var(--gold-soft); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13.5px; line-height: 1.5; margin-top: 12px; border: 1px solid rgba(183, 131, 40, 0.28); }
+.notice-box { background: var(--danger-soft); color: var(--danger); border-radius: var(--radius-sm); padding: 12px 14px; font-size: 13px; font-weight: 600; line-height: 1.5; margin-top: 12px; border: 1px solid rgba(185, 59, 42, 0.22); }
+
+.check-list { display: flex; flex-direction: column; gap: 8px; }
+.check-item {
+  display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px;
+  border-radius: var(--radius-sm); background: var(--surface-alt);
+  border: 1.5px solid transparent; text-align: left; width: 100%; font-size: 14px; line-height: 1.4;
+}
+.check-item.checked { background: var(--teal-soft); border-color: var(--teal); }
+.check-box {
+  width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border);
+  background: var(--surface); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px; font-weight: 900; font-size: 13px; color: #fff;
+}
+.check-item.checked .check-box { background: var(--teal); border-color: var(--teal); }
+
+.zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.zone-cell { background: var(--surface-alt); border-radius: 10px; padding: 10px; text-align: center; }
+.zone-cell .z-name { font-size: 12px; color: var(--ink-muted); font-weight: 700; }
+.zone-cell .z-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+
+.thick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px; margin-top: 12px; }
+.thick-card {
+  background: var(--stage-2); border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 12px 8px; text-align: center; color: #EBF2FC;
+}
+.thick-card.best { border-color: #F6D58D; background: rgba(198, 146, 58, 0.14); }
+.thick-card .idx { font-family: var(--font-num); font-size: 22px; font-weight: 700; color: #fff; }
+.thick-card .lbl { font-size: 11px; color: #A9BDD9; margin-bottom: 6px; }
+.thick-card .mm { font-family: var(--font-num); font-size: 17px; color: #F6D58D; margin-top: 6px; }
+.thick-card .wt { font-size: 11px; color: #B7C9E0; }
+
+.bino-stage { padding: 16px; }
+.double-vision-box {
+  position: relative; height: 120px; background: #0A1628; border-radius: 12px;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+  margin-top: 10px; border: 1px solid rgba(255,255,255,0.12);
+}
+.dv-target { position: absolute; font-size: 32px; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; transition: transform 0.12s ease; }
+.dv-left { color: #FFFFFF; }
+.dv-right { color: rgba(89, 211, 250, 0.72); }
+
+.calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.calc-box {
+  background: var(--stage); color: #fff; border-radius: 12px; padding: 14px; text-align: center;
+}
+.calc-box .c-lbl { font-size: 12px; color: #A9BDD9; }
+.calc-box .c-val { font-family: var(--font-num); font-size: 30px; font-weight: 700; color: #F6D58D; margin-top: 4px; }
+
+.summary-box {
+  background: var(--surface-alt); border: 1.5px solid var(--teal);
+  border-radius: 14px; padding: 16px; font-size: 14px; line-height: 1.65;
+  white-space: pre-wrap; user-select: text; -webkit-user-select: text;
+}
+textarea.notes-input, input.text-input {
+  width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--ink); font-size: 15px; outline: none;
+}
+textarea.notes-input:focus, input.text-input:focus { border-color: var(--teal); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn {
+  min-height: 46px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 700;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(185,59,42,0.3); }
+.inline-confirm {
+  margin-top: 10px; padding: 12px; border-radius: 10px; background: var(--danger-soft);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; font-size: 14px; font-weight: 600; color: var(--danger);
+}
+
+.store-footer {
+  margin-top: 28px; padding: 16px; border-radius: var(--radius);
+  background: var(--stage); color: #E7EFFA;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px;
+}
+.store-footer strong { color: #F6D58D; font-size: 14px; }
+.store-footer a { color: #8FE2FB; text-decoration: none; font-weight: 700; }
+
+.sub-label { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); margin-bottom: 6px; }
+.hidden { display: none !important; }
+
+/* ===== 08. FACE SHAPE & FITTING ===== */
+.face-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.face-stage-card {
+  position: relative; background: rgba(255,255,255,0.04); border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.10); padding: 30px 6px 8px; text-align: center; min-width: 0;
+}
+.face-stage-card svg { display: block; width: 100%; height: auto; }
+.face-stage-tag { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+.face-stage-tag.good { background: rgba(70,224,160,0.20); color: #7CEBB8; border: 1px solid rgba(70,224,160,0.45); }
+.face-stage-tag.bad { background: rgba(255,139,122,0.18); color: #FFA99B; border: 1px solid rgba(255,139,122,0.45); }
+.face-frame-name { font-size: 12.5px; font-weight: 700; color: #EBF2FC; margin-top: 4px; line-height: 1.3; }
+.face-frame-name.good { color: #F6D58D; }
+.face-frame-name.bad { color: #FFB4A6; }
+
+/* ===== 09. DISTORTION ===== */
+.dist-stage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; }
+.dist-pane { background: #0A1628; border-radius: 10px; border: 1px solid rgba(255,255,255,0.10); overflow: hidden; min-width: 0; }
+.dist-pane-label { padding: 8px 10px 2px; color: #DCE7F5; font-size: 12.5px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.dist-pane-label span { font-size: 11px; font-weight: 700; color: #8FE2FB; }
+.dist-pane canvas { display: block; width: 100%; height: auto; }
+.dist-pane-foot { padding: 2px 10px 8px; font-size: 11.5px; color: #A9BDD9; font-weight: 600; }
+@media (max-width: 460px) { .dist-pane-label { font-size: 11.5px; flex-direction: column; align-items: flex-start; gap: 0; } }
+
+/* ===== 10. UV & AGE TIMELINE ===== */
+.age-track { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: none; }
+.age-track::-webkit-scrollbar { display: none; }
+.age-btn {
+  flex: 1 0 118px; min-height: 66px; border-radius: 12px; border: 1.5px solid var(--border);
+  background: var(--surface-alt); color: var(--ink); padding: 8px 11px; text-align: left;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px; transition: all 0.12s ease;
+}
+.age-btn:active { transform: scale(0.98); }
+.age-btn .age-num { font-family: var(--font-num); font-size: 24px; font-weight: 800; line-height: 1.05; }
+.age-btn .age-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-muted); line-height: 1.25; }
+.age-btn.active { background: var(--stage); border-color: var(--stage); color: #fff; }
+.age-btn.active .age-sub { color: #F6D58D; }
+@media (prefers-color-scheme: dark) {
+  .age-btn.active { background: var(--teal); border-color: var(--teal); color: #08121E; }
+  .age-btn.active .age-sub { color: #062030; }
+}
+.age-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin-top: 12px; }
+.age-card { background: var(--surface-alt); border-radius: var(--radius-sm); padding: 12px 14px; }
+.age-card .a-head { font-size: 12px; font-weight: 800; color: var(--teal-dark); margin-bottom: 4px; }
+@media (prefers-color-scheme: dark) { .age-card .a-head { color: #9CE0F5; } }
+.age-card p { margin: 0; font-size: 13.5px; line-height: 1.6; }
+.age-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.age-tag { font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(183,131,40,0.25); }
+
+/* ===== 11. CONTACT LENS Dk/t ===== */
+.ct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.ct-card { background: var(--surface-alt); border-radius: var(--radius-sm); padding: 12px; border: 1.5px solid transparent; min-width: 0; }
+.ct-card.sel { border-color: var(--teal); background: var(--teal-soft); }
+.ct-card h4 { margin: 0 0 2px; font-size: 13.5px; font-weight: 800; line-height: 1.3; }
+.ct-card .ct-dk { font-family: var(--font-num); font-size: 19px; font-weight: 700; color: var(--teal-dark); margin-bottom: 6px; }
+@media (prefers-color-scheme: dark) { .ct-card .ct-dk { color: #9CE0F5; } }
+.ct-row { display: grid; grid-template-columns: 62px 1fr; gap: 6px; font-size: 12.5px; line-height: 1.42; padding: 5px 0; border-top: 1px dashed var(--border); }
+.ct-row .k { color: var(--ink-muted); font-weight: 700; }
+.uv-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="7.5" cy="12" r="4.2" stroke="#F6D58D" stroke-width="2"/>
+          <circle cx="16.5" cy="12" r="4.2" stroke="#8FE2FB" stroke-width="2"/>
+          <path d="M11.7 12h.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          <path d="M2 10l1.5 1.2M22 10l-1.5 1.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">글라스패밀리 고객 상담실</div>
+        <div class="brand-sub">내 가족이 쓰는 안경, 안경가족 · 군포 산본점 (23년 베테랑)</div>
+      </div>
+    </div>
+    <button class="chip-btn primary" id="jumpSummaryBtn">상담 요약</button>
+  </header>
+
+  <div class="workspace">
+    <nav class="nav-rail" aria-label="상담 항목">
+      <button class="nav-tab active" data-tab="refraction"><span class="nav-num">01</span> 시력·굴절 시뮬레이터</button>
+      <button class="nav-tab" data-tab="progressive"><span class="nav-num">02</span> 노안·다초점 상황별 비교</button>
+      <button class="nav-tab" data-tab="binocular"><span class="nav-num">03</span> 사시·사위·프리즘</button>
+      <button class="nav-tab" data-tab="disease"><span class="nav-num">04</span> 안질환·암슬러 격자</button>
+      <button class="nav-tab" data-tab="family"><span class="nav-num">05</span> 성장기 근시·색각이상</button>
+      <button class="nav-tab" data-tab="thickness"><span class="nav-num">06</span> 렌즈 두께·피팅·코팅</button>
+      <button class="nav-tab" data-tab="notes"><span class="nav-num">07</span> 고객 상담 기록·요약</button>
+      <button class="nav-tab" data-tab="face"><span class="nav-num">08</span> 얼굴형·테 추천·피팅</button>
+      <button class="nav-tab" data-tab="distortion"><span class="nav-num">09</span> 구면 vs 비구면 왜곡</button>
+      <button class="nav-tab" data-tab="uv"><span class="nav-num">10</span> UV 차단·연령별 눈 건강</button>
+      <button class="nav-tab" data-tab="contact"><span class="nav-num">11</span> 콘택트렌즈 산소투과율</button>
+    </nav>
+
+    <main class="main-content">
+      <!-- 01. REFRACTION -->
+      <section class="module active" id="tab-refraction">
+        <div class="module-head">
+          <h1>시력·굴절 상태 시뮬레이터</h1>
+          <p>배경 상황과 굴절 상태를 고른 뒤, 가운데 노란 선을 좌우로 밀어 차이를 바로 비교해 보세요.</p>
+        </div>
+
+        <div class="sub-label">1) 굴절 상태 선택</div>
+        <div class="pill-row" id="refractPills">
+          <button class="pill active" data-mode="normal">정시 (정상)</button>
+          <button class="pill" data-mode="myopia">근시</button>
+          <button class="pill" data-mode="hyperopia">원시</button>
+          <button class="pill" data-mode="astigmatism">난시</button>
+          <button class="pill" data-mode="presbyopia">노안</button>
+        </div>
+
+        <div class="sub-label">2) 배경 상황 선택</div>
+        <div class="pill-row" id="refractScenePills">
+          <button class="pill scene-pill active" data-scene="street">도로·거리</button>
+          <button class="pill scene-pill" data-scene="driving">야간 운전</button>
+          <button class="pill scene-pill" data-scene="office">사무실·PC</button>
+          <button class="pill scene-pill" data-scene="cafe">카페·메뉴판</button>
+          <button class="pill scene-pill" data-scene="reading">독서·스마트폰</button>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="stage-box">
+              <div class="stage-caption">
+                <span id="refractStageLabel">도로·거리 시야 비교</span>
+                <span class="badge-inline" id="refractBadge">정상 정시</span>
+              </div>
+              <div class="compare-wrap" id="refractCompare">
+                <canvas id="refractCleanCanvas" width="800" height="500"></canvas>
+                <div class="compare-overlay" id="refractOverlay">
+                  <canvas id="refractSimCanvas" width="800" height="500"></canvas>
+                </div>
+                <div class="compare-divider" id="refractDivider" style="left:50%"></div>
+                <div class="compare-handle" id="refractHandle" style="left:50%">↔</div>
+                <div class="compare-tag left">교정 시야 (정상)</div>
+                <div class="compare-tag right" id="refractRightTag">현재 상태</div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>정도 (디옵터)</span>
+                <span class="control-val" id="refractPowerVal">0.00 D</span>
+              </div>
+              <input type="range" id="refractPower" min="0" max="100" value="45">
+            </div>
+
+            <div class="control-group hidden" id="astigAxisGroup">
+              <div class="control-label">
+                <span>난시 축 방향 (각도)</span>
+                <span class="control-val" id="astigAxisVal">180°</span>
+              </div>
+              <input type="range" id="astigAxis" min="0" max="180" step="5" value="180">
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">눈 속 초점 위치 단면도</div>
+            <div class="stage-box" style="padding:12px;">
+              <svg viewBox="0 0 380 180" width="100%" aria-label="눈 속 초점 위치 그림">
+                <defs>
+                  <linearGradient id="lensGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#8FE2FB" stop-opacity="0.85"/>
+                    <stop offset="100%" stop-color="#35B0D6" stop-opacity="0.55"/>
+                  </linearGradient>
+                </defs>
+                <g id="rayGroup" stroke="#F6D58D" stroke-width="2.2" fill="none" stroke-linecap="round"></g>
+                <circle cx="240" cy="90" r="66" fill="#183259" stroke="#DCE7F5" stroke-width="3"/>
+                <path d="M 278 36 A 66 66 0 0 1 278 144" fill="none" stroke="#FF8B7A" stroke-width="5"/>
+                <path d="M 183 56 Q 158 90 183 124" fill="#1E467A" stroke="#8FE2FB" stroke-width="3"/>
+                <ellipse cx="204" cy="90" rx="10" ry="26" fill="url(#lensGrad)" stroke="#DCE7F5" stroke-width="1.5"/>
+                <rect x="303" y="80" width="38" height="20" rx="6" fill="#F2D0A4" opacity="0.85"/>
+                <g id="focalGroup"></g>
+                <text x="20" y="28" fill="#DCE7F5" font-size="13" font-weight="700">들어오는 빛</text>
+                <text x="155" y="168" fill="#8FE2FB" font-size="12" font-weight="700">각막·수정체</text>
+                <text x="262" y="172" fill="#FF8B7A" font-size="12" font-weight="700">망막</text>
+              </svg>
+            </div>
+            <div class="info-card" id="refractExplain"></div>
+            <div class="gold-box" id="refractTip"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. PROGRESSIVE / SINGLE VISION WITH SCENE SWITCH -->
+      <section class="module" id="tab-progressive">
+        <div class="module-head">
+          <h1>노안·다초점·단초점 상황별 비교</h1>
+          <p>운전·사무실/PC·카페/일상·독서 배경을 바꾸면서 각 렌즈의 선명한 구역과 주변부 왜곡 차이를 한눈에 보여 드려요.</p>
+        </div>
+
+        <div class="sub-label">1) 렌즈 설계 선택</div>
+        <div class="pill-row" id="progPills">
+          <button class="pill" data-lens="sv_far">단초점 (원용)</button>
+          <button class="pill" data-lens="reading">단초점 (돋보기)</button>
+          <button class="pill" data-lens="bifocal">이중초점</button>
+          <button class="pill active" data-lens="std_pal">일반 누진다초점</button>
+          <button class="pill" data-lens="prem_pal">고급 맞춤형 누진</button>
+          <button class="pill" data-lens="office">오피스 (중·근용)</button>
+        </div>
+
+        <div class="sub-label">2) 배경 상황 바꾸기 (운전 · PC · 카페 · 독서)</div>
+        <div class="pill-row" id="progScenePills">
+          <button class="pill scene-pill active" data-scene="driving">운전 (차 안·계기판·도로)</button>
+          <button class="pill scene-pill" data-scene="office">사무실 (PC·키보드·서류)</button>
+          <button class="pill scene-pill" data-scene="cafe">카페·일상 (메뉴판·테이블)</button>
+          <button class="pill scene-pill" data-scene="reading">독서·스마트폰 (책·TV)</button>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="stage-box">
+              <div class="stage-caption">
+                <span id="progStageLabel">일반 누진다초점 · 운전 상황</span>
+                <span class="badge-inline gold" id="progBadge">원·중·근 한 장으로</span>
+              </div>
+              <canvas id="progCanvas" width="800" height="520" style="width:100%;height:auto;display:block;"></canvas>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>가입도 (노안 정도, ADD)</span>
+                <span class="control-val" id="progAddVal">+1.75 D</span>
+              </div>
+              <input type="range" id="progAdd" min="0.75" max="3.00" step="0.25" value="1.75">
+            </div>
+
+            <div class="zone-grid">
+              <div class="zone-cell"><div class="z-name">먼 거리</div><div class="z-val" id="zoneFar">넓음</div></div>
+              <div class="zone-cell"><div class="z-name">중간 거리</div><div class="z-val" id="zoneMid">보통</div></div>
+              <div class="zone-cell"><div class="z-name">가까운 거리</div><div class="z-val" id="zoneNear">좁음</div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">이 렌즈, 이 상황에선 어떨까요?</div>
+              <div class="info-card" id="progExplain"></div>
+              <div class="gold-box" id="progSceneTip"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">타매장 다초점 실패·어지러움 체크 (5가지)</div>
+              <div class="check-list">
+                <button class="check-item" data-key="pal_f1"><span class="check-box"></span><span>고개를 돌릴 때 바닥이나 벽이 울렁거려요</span></button>
+                <button class="check-item" data-key="pal_f2"><span class="check-box"></span><span>컴퓨터 모니터 볼 때 턱을 치켜들어야 해요</span></button>
+                <button class="check-item" data-key="pal_f3"><span class="check-box"></span><span>스마트폰 선명 구간이 너무 좁고 찾기 어려워요</span></button>
+                <button class="check-item" data-key="pal_f4"><span class="check-box"></span><span>계단 내려갈 때 발밑이 무섭고 헛디딜 것 같아요</span></button>
+                <button class="check-item" data-key="pal_f5"><span class="check-box"></span><span>눈동자 높이(아이포인트)·경사각이 안 맞았던 것 같아요</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. BINOCULAR -->
+      <section class="module" id="tab-binocular">
+        <div class="module-head">
+          <h1>사시·사위·프리즘 시뮬레이터</h1>
+          <p>두 눈의 시선 정렬이 어긋날 때 글자·불빛이 겹쳐 보이는 원리와 프리즘 보정 과정을 직관적으로 확인해 보세요.</p>
+        </div>
+
+        <div class="pill-row" id="binoPills">
+          <button class="pill active" data-bino="ortho">정위 (정상 양안시)</button>
+          <button class="pill" data-bino="eso">내사위·내사시</button>
+          <button class="pill" data-bino="exo">외사위·외사시</button>
+          <button class="pill" data-bino="hyper">상·하사위 (수직)</button>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="stage-box bino-stage">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span style="color:#DCE7F5;font-size:13px;font-weight:700;">양안 시선 정렬 그림</span>
+                <span class="badge-inline" id="binoBadge">정상 정렬</span>
+              </div>
+              <svg viewBox="0 0 420 150" width="100%" aria-label="두 눈 시선 정렬 그림">
+                <g id="binoRays" stroke-width="2.5" stroke-linecap="round" fill="none"></g>
+                <circle cx="210" cy="24" r="9" fill="#F6D58D"/>
+                <text x="226" y="29" fill="#F6D58D" font-size="13" font-weight="700">보는 목표</text>
+                <ellipse cx="145" cy="112" rx="44" ry="24" fill="#FFFFFF" stroke="#8FE2FB" stroke-width="2.5"/>
+                <circle cx="145" cy="112" r="11" fill="#0E1F38"/>
+                <circle cx="141" cy="108" r="3" fill="#FFFFFF" opacity="0.8"/>
+                <text x="145" y="148" text-anchor="middle" fill="#B7C9E0" font-size="12" font-weight="700">오른쪽 눈(고객 기준)</text>
+                <ellipse cx="275" cy="112" rx="44" ry="24" fill="#FFFFFF" stroke="#8FE2FB" stroke-width="2.5"/>
+                <circle id="pupilR" cx="275" cy="112" r="11" fill="#0E1F38"/>
+                <circle cx="271" cy="108" r="3" fill="#FFFFFF" opacity="0.8"/>
+                <text x="275" y="148" text-anchor="middle" fill="#B7C9E0" font-size="12" font-weight="700">왼쪽 눈(고객 기준)</text>
+              </svg>
+              <div style="margin-top:14px;color:#DCE7F5;font-size:13px;font-weight:700;">실제 체감 복시(겹침) 미리보기</div>
+              <div class="double-vision-box">
+                <div class="dv-target dv-left" id="dvLeft">글라스패밀리 201</div>
+                <div class="dv-target dv-right" id="dvRight">글라스패밀리 201</div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>어긋남 정도 (프리즘 디옵터 Δ)</span><span class="control-val" id="binoDeltaVal">0 Δ</span></div>
+              <input type="range" id="binoDelta" min="0" max="12" step="0.5" value="0">
+            </div>
+            <div class="control-group">
+              <div class="control-label"><span>프리즘 보정 슬라이더 (하나로 합치기)</span><span class="control-val" id="binoPrismVal">0%</span></div>
+              <input type="range" id="binoPrism" min="0" max="100" step="5" value="0">
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">사위·사시 쉽게 이해하기</div>
+              <div class="info-card" id="binoExplain"></div>
+              <div class="info-card">
+                <strong>사위 vs 사시 한 줄 차이</strong><br>
+                • <strong>사위</strong>: 평소엔 힘으로 버텨서 하나로 보이지만 피곤하면 눈이 몰리거나 벌어져 두통·피로가 생김.<br>
+                • <strong>사시</strong>: 평소에도 눈 정렬이 어긋나 있거나 한쪽 눈 시선을 덜 쓰는 상태.
+              </div>
+              <div class="notice-box">갑작스러운 복시(물체가 두 개로 보임), 소아 사시 의심, 신경 증상이 동반된 경우에는 반드시 <strong>안과 정밀 검진</strong>을 먼저 받으셔야 합니다.</div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">양안시 불편 증상 체크</div>
+              <div class="check-list">
+                <button class="check-item" data-key="bino_c1"><span class="check-box"></span><span>책·화면을 오래 보면 글자가 겹치거나 줄을 놓쳐요</span></button>
+                <button class="check-item" data-key="bino_c2"><span class="check-box"></span><span>저녁에 운전하거나 피곤하면 한쪽 눈을 감게 돼요</span></button>
+                <button class="check-item" data-key="bino_c3"><span class="check-box"></span><span>시력은 잘 나오는데 눈이 뻐근하고 잦은 두통이 있어요</span></button>
+                <button class="check-item" data-key="bino_c4"><span class="check-box"></span><span>원근·입체감 판단(주차·계단·공놀이)이 어려워요</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. EYE DISEASES & AMSLER -->
+      <section class="module" id="tab-disease">
+        <div class="module-head">
+          <h1>안질환 시야 시뮬레이터 & 암슬러 격자</h1>
+          <p>백내장·녹내장·황반변성·당뇨망막병증·망막박리·원추각막 등 9가지 예시를 진행도 슬라이더와 드래그로 비교합니다.</p>
+        </div>
+
+        <div class="pill-row" id="diseasePills">
+          <button class="pill active" data-dis="cataract">백내장</button>
+          <button class="pill" data-dis="pco">후발성 백내장</button>
+          <button class="pill" data-dis="glaucoma">녹내장</button>
+          <button class="pill" data-dis="amd">황반변성</button>
+          <button class="pill" data-dis="diabetic">당뇨망막병증</button>
+          <button class="pill" data-dis="rd">망막박리</button>
+          <button class="pill" data-dis="keratoconus">원추각막</button>
+          <button class="pill" data-dis="floaters">비문증</button>
+          <button class="pill" data-dis="dryeye">안구건조증</button>
+          <button class="pill" data-dis="amsler">암슬러 격자</button>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="stage-box">
+              <div class="stage-caption">
+                <span id="diseaseStageTitle">백내장 시야 변화 예시</span>
+                <span class="badge-inline gold" id="diseaseLevelBadge">중기 (50%)</span>
+              </div>
+              <div class="compare-wrap" id="diseaseCompare">
+                <canvas id="disCleanCanvas" width="800" height="500"></canvas>
+                <div class="compare-overlay" id="disOverlay">
+                  <canvas id="disSimCanvas" width="800" height="500"></canvas>
+                </div>
+                <div class="compare-divider" id="disDivider" style="left:50%"></div>
+                <div class="compare-handle" id="disHandle" style="left:50%">↔</div>
+                <div class="compare-tag left">정상 시야</div>
+                <div class="compare-tag right" id="disRightTag">백내장 예시</div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label"><span>진행 정도 (초기 → 중기 → 말기)</span><span class="control-val" id="disSeverityVal">50%</span></div>
+              <input type="range" id="disSeverity" min="0" max="100" value="50">
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">증상과 안경원에서의 대응</div>
+            <div class="info-card" id="disExplain"></div>
+            <div class="gold-box" id="disOpticalTip"></div>
+            <div class="notice-box">
+              <strong>안내 (의료법 준수 · 비진단)</strong><br>
+              본 시뮬레이션은 이해를 돕기 위한 <strong>교육·상담용 예시</strong>이며 의학적 진단이 아닙니다. 시야 흐림·암점·갑작스러운 비문증 증가·번쩍임(광시증)·커튼 가림·직선 휘어짐이 느껴지면 즉시 <strong>안과 전문의 진료</strong>를 받으셔야 합니다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. FAMILY: MYOPIA CONTROL & COLOR VISION -->
+      <section class="module" id="tab-family">
+        <div class="module-head">
+          <h1>성장기 근시 억제 & 색각이상</h1>
+          <p>초등학생 자녀 부모님 상담용 '근시 억제 렌즈 원리'와 일상 색상 비교 '색각이상 시뮬레이터'를 한곳에 모았어요.</p>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="panel-title">
+              <span>성장기 어린이 근시 억제 렌즈 원리</span>
+              <span class="badge-inline" id="myoCtrlBadge">근시 억제 렌즈</span>
+            </div>
+            <div class="pill-row" id="myoCtrlPills">
+              <button class="pill" data-mc="single">일반 단초점 렌즈</button>
+              <button class="pill active" data-mc="control">근시 억제 설계 (주변부 초점 제어)</button>
+            </div>
+            <div class="stage-box" style="padding:12px;">
+              <svg id="myoCtrlSvg" viewBox="0 0 400 185" width="100%" aria-label="일반 단초점과 근시 억제 렌즈 주변부 초점 비교"></svg>
+            </div>
+            <div class="info-card" id="myoCtrlExplain"></div>
+            <div class="gold-box"><strong>부모님께 꼭 말씀드리는 3가지</strong><br>1. 하루 2시간 이상 야외 햇빛 활동 · 2. 근거리 30cm 이상 거리 두기 · 3. 안과·안경원 정기 시력/안축장 추적.</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">색각이상 시뮬레이터 (신호등·과일·색상표)</div>
+            <div class="pill-row" id="cvdPills">
+              <button class="pill active" data-cvd="normal">정상 색각</button>
+              <button class="pill" data-cvd="protan">적색약 (제1색각)</button>
+              <button class="pill" data-cvd="deutan">녹색약 (제2색각)</button>
+              <button class="pill" data-cvd="tritan">청황색약 (제3색각)</button>
+            </div>
+            <div class="stage-box">
+              <canvas id="cvdCanvas" width="700" height="360" style="width:100%;height:auto;display:block;"></canvas>
+            </div>
+            <div class="info-card" id="cvdExplain"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. THICKNESS, FITTING & COATINGS + VERTEX CALC -->
+      <section class="module" id="tab-thickness">
+        <div class="module-head">
+          <h1>렌즈 두께·피팅·코팅·도수 환산기</h1>
+          <p>굴절률별 단면 두께, 정점간거리·경사각 피팅 도식, 편광·변색 체험, 안경↔콘택트렌즈 환산까지 한 화면에 담았어요.</p>
+        </div>
+
+        <div class="consult-grid">
+          <div>
+            <div class="panel">
+              <div class="panel-title">
+                <span>굴절률별 렌즈 단면 두께 실시간 비교</span>
+                <span class="badge-inline" id="thickDesignBadge">비구면</span>
+              </div>
+              <div class="pill-row" id="designPills">
+                <button class="pill" data-design="sph">구면</button>
+                <button class="pill active" data-design="asph">비구면</button>
+                <button class="pill" data-design="biasph">양면비구면</button>
+              </div>
+              <div class="control-group">
+                <div class="control-label"><span>도수 (SPH)</span><span class="control-val" id="thickPowerVal">-4.00 D</span></div>
+                <input type="range" id="thickPower" min="-10" max="6" step="0.5" value="-4">
+              </div>
+              <div class="control-group">
+                <div class="control-label"><span>안경테 크기 (렌즈 가로폭)</span><span class="control-val" id="thickSizeVal">50 mm</span></div>
+                <input type="range" id="thickSize" min="44" max="58" step="1" value="50">
+              </div>
+              <div class="thick-grid" id="thickGrid"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">안경 ↔ 콘택트렌즈 정점간거리(12mm) 환산기</div>
+              <div class="control-group" style="margin-top:0;">
+                <div class="control-label"><span>안경 도수 (SPH)</span><span class="control-val" id="vtxInVal">-5.00 D</span></div>
+                <input type="range" id="vtxIn" min="-12" max="8" step="0.25" value="-5">
+              </div>
+              <div class="calc-row">
+                <div class="calc-box">
+                  <div class="c-lbl">안경 도수 (12mm)</div>
+                  <div class="c-val" id="vtxSpec">-5.00 D</div>
+                </div>
+                <div class="calc-box">
+                  <div class="c-lbl">환산 콘택트렌즈 도수</div>
+                  <div class="c-val" id="vtxCl">-4.75 D</div>
+                </div>
+              </div>
+              <div class="info-card">±4.00D 이상 고도수는 눈과 렌즈 사이 거리(12mm) 때문에 콘택트렌즈 도수가 달라집니다. 실제 착용 도수는 검안·시험 착용 후 결정합니다.</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">코팅·편광·변색 실시간 체험</div>
+              <div class="pill-row" id="coatPills">
+                <button class="pill active" data-coat="ar">무반사(AR) 코팅</button>
+                <button class="pill" data-coat="polarized">편광 렌즈</button>
+                <button class="pill" data-coat="photo">변색 렌즈</button>
+                <button class="pill" data-coat="blue">블루라이트 차단</button>
+              </div>
+              <div class="stage-box">
+                <div class="stage-caption">
+                  <span id="coatTitle">일반 코팅 vs 무반사(AR) 코팅</span>
+                  <span class="badge-inline gold">드래그 비교</span>
+                </div>
+                <div class="compare-wrap" id="coatCompare">
+                  <canvas id="coatBeforeCanvas" width="800" height="500"></canvas>
+                  <div class="compare-overlay" id="coatOverlay">
+                    <canvas id="coatAfterCanvas" width="800" height="500"></canvas>
+                  </div>
+                  <div class="compare-divider" id="coatDivider" style="left:50%"></div>
+                  <div class="compare-handle" id="coatHandle" style="left:50%">↔</div>
+                  <div class="compare-tag left" id="coatLeftTag">일반</div>
+                  <div class="compare-tag right" id="coatRightTag">무반사(AR)</div>
+                </div>
+              </div>
+              <div class="control-group hidden" id="photoUvGroup">
+                <div class="control-label"><span>자외선 강도 (실내 → 한낮 야외)</span><span class="control-val" id="photoUvVal">65%</span></div>
+                <input type="range" id="photoUv" min="0" max="100" value="65">
+              </div>
+              <div class="info-card" id="coatExplain"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title">같은 도수인데 어지러운 이유 — 피팅 3요소</div>
+              <div class="stage-box" style="padding:12px;">
+                <svg viewBox="0 0 380 155" width="100%" aria-label="정점간거리와 경사각 피팅 그림">
+                  <!-- eye side profile -->
+                  <circle cx="95" cy="76" r="34" fill="#183259" stroke="#DCE7F5" stroke-width="2.5"/>
+                  <path d="M 65 56 Q 52 76 65 96" fill="#1E467A" stroke="#8FE2FB" stroke-width="2.5"/>
+                  <!-- lens angled -->
+                  <line x1="158" y1="30" x2="146" y2="122" stroke="#F6D58D" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="65" y1="76" x2="152" y2="76" stroke="#8FE2FB" stroke-width="2" stroke-dasharray="4 4"/>
+                  <text x="108" y="68" text-anchor="middle" fill="#8FE2FB" font-size="11" font-weight="700">VD (정점간거리)</text>
+                  <!-- tilt arc -->
+                  <line x1="158" y1="30" x2="158" y2="122" stroke="#6E84A3" stroke-width="1.5" stroke-dasharray="3 3"/>
+                  <text x="172" y="45" fill="#F6D58D" font-size="12" font-weight="700">경사각 (Pantoscopic Tilt)</text>
+                  <text x="172" y="65" fill="#DCE7F5" font-size="11">보통 7~10° 기울기가 자연스러움</text>
+                  <text x="172" y="92" fill="#8FE2FB" font-size="12" font-weight="700">OH (아이포인트 높이)</text>
+                  <text x="172" y="112" fill="#DCE7F5" font-size="11">눈동자 중심과 렌즈 광학중심 일치</text>
+                  <text x="172" y="138" fill="#B7C9E0" font-size="11">※ 타매장 실패 안경 상당수가 이 3가지 오차</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. NOTES & SUMMARY -->
+      <section class="module" id="tab-notes">
+        <div class="module-head">
+          <h1>고객 상담 기록 & 요약</h1>
+          <p>체크한 불편 사항과 상담 내용을 자동 저장합니다. 마지막에 한눈에 정리된 요약을 고객님께 보여 드릴 수 있어요.</p>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="panel-title">주 생활 환경 & 예산</div>
+            <div class="control-group" style="margin-top:0;">
+              <label class="control-label" for="custLabel">고객 구분 / 별칭 (개인정보 없이 간단히)</label>
+              <input type="text" class="text-input" id="custLabel" placeholder="예: 50대 남성 · 야간 운전 많음">
+            </div>
+            <div class="panel-title" style="margin-top:16px;">주로 쓰시는 환경</div>
+            <div class="check-list">
+              <button class="check-item" data-key="life_drive"><span class="check-box"></span><span>야간 운전·장거리 운전이 잦아요</span></button>
+              <button class="check-item" data-key="life_pc"><span class="check-box"></span><span>컴퓨터·실내 모니터를 하루 5시간 이상 봐요</span></button>
+              <button class="check-item" data-key="life_read"><span class="check-box"></span><span>스마트폰·책 등 근거리 작업이 많아요</span></button>
+              <button class="check-item" data-key="life_out"><span class="check-box"></span><span>야외 활동·낚시·골프 등 햇빛 노출이 많아요</span></button>
+              <button class="check-item" data-key="life_other"><span class="check-box"></span><span>다른 곳에서 맞춘 안경이 불편해 재상담 중이에요</span></button>
+              <button class="check-item" data-key="life_kid"><span class="check-box"></span><span>초등학생·청소년 첫 안경 / 성장기 시력 관리예요</span></button>
+            </div>
+            <div class="panel-title" style="margin-top:16px;">원하시는 테·렌즈 예산대</div>
+            <div class="pill-row" id="budgetPills">
+              <button class="pill" data-budget="실속·가성비 테">실속·가성비 테</button>
+              <button class="pill active" data-budget="중간·밸런스형">중간·밸런스형</button>
+              <button class="pill" data-budget="고급·맞춤형">고급·맞춤형</button>
+              <button class="pill" data-budget="테·렌즈 부분 교체">테·렌즈 부분 교체</button>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="custMemo">상담 메모 (기존 도수·특이사항·추천 방향)</label>
+              <textarea class="notes-input" id="custMemo" rows="4" placeholder="예: 기존 다초점 착용 시 계단 울렁거림 호소 → 아이포인트·경사각 재측정 후 맞춤 누진과 오피스 렌즈 비교 안내"></textarea>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">고객님께 보여 드릴 상담 요약</div>
+            <div class="summary-box" id="summaryText"></div>
+            <div style="font-size:12.5px;color:var(--ink-muted);margin-top:8px;">위 요약 상자를 길게 누르시면 복사할 수 있어요.</div>
+            <div class="btn-row">
+              <button class="btn danger" id="resetBtn">상담 기록 비우기</button>
+            </div>
+            <div class="inline-confirm hidden" id="resetConfirm">
+              <span>지금 체크한 상담 내용을 모두 지울까요?</span>
+              <div style="display:flex;gap:8px;">
+                <button class="btn" id="resetCancelBtn" style="min-height:40px;padding:0 12px;font-size:13px;">취소</button>
+                <button class="btn danger" id="resetOkBtn" style="min-height:40px;padding:0 12px;font-size:13px;">지우기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08. FACE SHAPE & FRAME FITTING -->
+      <section class="module" id="tab-face">
+        <div class="module-head">
+          <h1>얼굴형별 안경테 추천 & 피팅 가이드</h1>
+          <p>얼굴형을 고르면 어울리는 테와 피해야 할 테를 얼굴 실루엣 위에 바로 비교해 보여 드려요. 흘러내림·코자국 같은 불편 증상별 피팅 포인트도 확인하세요.</p>
+        </div>
+
+        <div class="sub-label">1) 얼굴형 선택</div>
+        <div class="pill-row" id="facePills">
+          <button class="pill active" data-face="round">둥근형</button>
+          <button class="pill" data-face="square">각진형</button>
+          <button class="pill" data-face="long">긴형</button>
+          <button class="pill" data-face="oval">계란형</button>
+          <button class="pill" data-face="heart">역삼각형</button>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="panel-title">
+              <span>얼굴형 위에 비교해 보기</span>
+              <span class="badge-inline" id="faceBadge">둥근형</span>
+            </div>
+            <div class="stage-box" style="padding:14px;">
+              <div class="face-compare">
+                <div class="face-stage-card">
+                  <div class="face-stage-tag good">추천 테</div>
+                  <svg id="faceGoodSvg" viewBox="0 0 260 300" width="100%" aria-label="추천 안경테를 쓴 얼굴 실루엣"></svg>
+                  <div class="face-frame-name good" id="faceGoodName"></div>
+                </div>
+                <div class="face-stage-card">
+                  <div class="face-stage-tag bad">피해야 할 테</div>
+                  <svg id="faceBadSvg" viewBox="0 0 260 300" width="100%" aria-label="피해야 할 안경테를 쓴 얼굴 실루엣"></svg>
+                  <div class="face-frame-name bad" id="faceBadName"></div>
+                </div>
+              </div>
+            </div>
+            <div class="info-card" id="faceReason"></div>
+            <div class="gold-box" id="faceTip"></div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">
+                <span>증상별 피팅 체크</span>
+                <span class="badge-inline gold" id="fitBadge">흘러내림</span>
+              </div>
+              <div class="pill-row" id="fitPills">
+                <button class="pill active" data-fit="slip">흘러내림</button>
+                <button class="pill" data-fit="nosemark">코자국</button>
+                <button class="pill" data-fit="ear">귀 통증</button>
+                <button class="pill" data-fit="lash">속눈썹 닿음</button>
+                <button class="pill" data-fit="tilt">기울어짐</button>
+              </div>
+              <div class="stage-box" style="padding:10px 8px 4px;">
+                <svg id="fitSvg" viewBox="0 0 460 210" width="100%" aria-label="안경 피팅 부위 정면·측면 그림"></svg>
+              </div>
+              <div class="info-card" id="fitExplain"></div>
+              <div class="gold-box" id="fitAdjust"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09. SPHERICAL VS ASPHERIC DISTORTION -->
+      <section class="module" id="tab-distortion">
+        <div class="module-head">
+          <h1>구면 vs 비구면 주변 왜곡·상 크기 시뮬레이터</h1>
+          <p>도수를 바꾸면 바둑판이 어떻게 휘는지, 상이 얼마나 커지거나 작아 보이는지 구면과 비교해 실시간으로 확인해 보세요.</p>
+        </div>
+
+        <div class="sub-label">1) 렌즈 설계 선택</div>
+        <div class="pill-row" id="distPills">
+          <button class="pill" data-dist="sph">구면 (Spherical)</button>
+          <button class="pill active" data-dist="asph">비구면 (Aspheric)</button>
+          <button class="pill" data-dist="biasph">양면비구면 (Dual Aspheric)</button>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="stage-box">
+              <div class="stage-caption">
+                <span>바둑판 격자 좌우 비교</span>
+                <span class="badge-inline gold" id="distBadge">비구면 · -6.00 D</span>
+              </div>
+              <div class="dist-stage-grid">
+                <div class="dist-pane">
+                  <div class="dist-pane-label">구면 <span>비교 기준</span></div>
+                  <canvas id="distSphCanvas" width="400" height="400"></canvas>
+                  <div class="dist-pane-foot" id="distSphFoot"></div>
+                </div>
+                <div class="dist-pane">
+                  <div class="dist-pane-label" id="distSelLabel">비구면 <span>선택</span></div>
+                  <canvas id="distSelCanvas" width="400" height="400"></canvas>
+                  <div class="dist-pane-foot" id="distSelFoot"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>도수 (SPH) — 근시(-) / 원시(+)</span>
+                <span class="control-val" id="distPowerVal">-6.00 D</span>
+              </div>
+              <input type="range" id="distPower" min="-10" max="6" step="0.25" value="-6">
+            </div>
+            <div class="zone-grid">
+              <div class="zone-cell"><div class="z-name">상 배율</div><div class="z-val" id="distMagVal">×0.93</div></div>
+              <div class="zone-cell"><div class="z-name">주변 왜곡</div><div class="z-val" id="distTypeVal">술통형</div></div>
+              <div class="zone-cell"><div class="z-name">구면 대비 왜곡</div><div class="z-val" id="distRelVal">-58%</div></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">안경 너머 '내 눈 크기' 체감</div>
+              <div class="stage-box" style="padding:10px;">
+                <svg id="distEyeSvg" viewBox="0 0 360 156" width="100%" aria-label="굴절력에 따른 눈 크기 체감 그림"></svg>
+              </div>
+              <div class="info-card" id="distExplain"></div>
+              <div class="gold-box" id="distTip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. UV SPECTRUM & AGE EYE HEALTH TIMELINE -->
+      <section class="module" id="tab-uv">
+        <div class="module-head">
+          <h1>UV380 vs UV400 자외선 차단 & 연령별 눈 건강 타임라인</h1>
+          <p>파장별 자외선 차단 범위를 비교하고, 10대~70대 시기별 시력 변화와 검진·렌즈 포인트를 참고 안내로 확인해 보세요.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>파장별 자외선 차단 비교 (280~450nm)</span>
+            <span class="badge-inline gold">UV-A 380~400nm 차이</span>
+          </div>
+          <div class="stage-box" style="padding:8px 6px 2px;">
+            <svg id="uvChartSvg" viewBox="0 0 720 340" width="100%" aria-label="파장별 자외선 차단율 그래프"></svg>
+          </div>
+          <div class="pill-row" id="uvPills" style="margin-top:12px;">
+            <button class="pill" data-uv="general"><span class="uv-dot" style="background:#9CB4D4"></span>일반 렌즈</button>
+            <button class="pill" data-uv="uv380"><span class="uv-dot" style="background:#FF8B7A"></span>UV380</button>
+            <button class="pill active" data-uv="uv400"><span class="uv-dot" style="background:#46E0A0"></span>UV400</button>
+            <button class="pill" data-uv="blue"><span class="uv-dot" style="background:#B38BFF"></span>블루라이트 차단</button>
+            <button class="pill" data-uv="photo"><span class="uv-dot" style="background:#F6D58D"></span>변색 렌즈</button>
+          </div>
+          <div class="info-card" id="uvExplain"></div>
+          <div class="gold-box" id="uvTip"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">
+            <span>연령별 눈 건강 타임라인 (10~70대)</span>
+            <span class="badge-inline" id="ageBadge">40대 · 초기 노안 시작</span>
+          </div>
+          <div class="age-track" id="ageTrack">
+            <button class="age-btn" data-age="10"><span class="age-num">10대</span><span class="age-sub">성장기 근시 관리</span></button>
+            <button class="age-btn" data-age="20"><span class="age-num">20대</span><span class="age-sub">디지털 눈 피로</span></button>
+            <button class="age-btn" data-age="30"><span class="age-num">30대</span><span class="age-sub">건조증·VDT</span></button>
+            <button class="age-btn active" data-age="40"><span class="age-num">40대</span><span class="age-sub">초기 노안 시작</span></button>
+            <button class="age-btn" data-age="50"><span class="age-num">50대</span><span class="age-sub">다초점·눈부심</span></button>
+            <button class="age-btn" data-age="60"><span class="age-num">60대</span><span class="age-sub">백내장·황반 점검</span></button>
+            <button class="age-btn" data-age="70"><span class="age-num">70대</span><span class="age-sub">시력·시야 안전</span></button>
+          </div>
+          <div class="age-cards" id="ageCards"></div>
+          <div class="age-tags" id="ageTags"></div>
+          <div class="notice-box">
+            <strong>참고 안내 (의료법 준수)</strong><br>
+            본 타임라인은 일반적인 눈 건강 정보로 의학적 진단·치료를 대신하지 않습니다. 시력 변화·심한 눈부심·비문증 증가·시야 가림·직선 휘어짐 같은 불편이 있다면 안과 전문의 검진을 받으세요.
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. CONTACT LENS OXYGEN Dk/t -->
+      <section class="module" id="tab-contact">
+        <div class="module-head">
+          <h1>콘택트렌즈 산소투과율(Dk/t) 비교</h1>
+          <p>하이드로겔·실리콘 하이드로겔·RGP(하드) 렌즈가 각막에 산소를 얼마나 통과시키는지 일반적인 범위로 비교해 보세요.</p>
+        </div>
+
+        <div class="consult-grid">
+          <div class="panel">
+            <div class="panel-title">
+              <span>렌즈 종류별 산소투과율 (Dk/t · 일반적 범위)</span>
+              <span class="badge-inline" id="contactBadge">실리콘 하이드로겔 · 원데이</span>
+            </div>
+            <div class="pill-row" id="contactPills">
+              <button class="pill" data-cl="hydro">하이드로겔 (일반 소프트)</button>
+              <button class="pill active" data-cl="si_daily">실리콘 하이드로겔 · 원데이</button>
+              <button class="pill" data-cl="si_month">실리콘 하이드로겔 · 한달용</button>
+              <button class="pill" data-cl="rgp">RGP (하드)</button>
+            </div>
+            <div class="stage-box" style="padding:8px 6px 2px;">
+              <svg id="contactChartSvg" viewBox="0 0 640 300" width="100%" aria-label="콘택트렌즈 산소투과율 비교 막대 그래프"></svg>
+            </div>
+            <div class="info-card" id="contactExplain"></div>
+            <div class="gold-box" id="contactTip"></div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-title">각막 산소 공급 개념도</div>
+              <div class="stage-box" style="padding:10px;">
+                <svg id="corneaSvg" viewBox="0 0 360 200" width="100%" aria-label="렌즈를 통한 각막 산소 공급 그림"></svg>
+              </div>
+              <div class="info-card">
+                <strong>Dk/t 읽는 법</strong><br>
+                Dk는 재질이 산소를 통과시키는 정도(산소투과계수), t는 렌즈 중심 두께예요. 렌즈가 얇을수록(t↓) Dk/t가 커져 각막에 산소가 더 잘 전달됩니다.
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">착용 특성 비교표 (일반적인 범위)</div>
+              <div id="contactCards" class="ct-grid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="notice-box">
+          콘택트렌즈는 반드시 안경원·안과에서 각막 곡률·눈물 상태·도수를 검사한 뒤 피팅해야 하며, 정기 검진과 올바른 위생 관리(수돗물·수영장 물이 닿지 않게, 렌즈통 주기 교체)가 필요합니다. 위 수치는 제품·재질·두께에 따라 달라지는 일반적인 범위예요.
+        </div>
+      </section>
+
+      <footer class="store-footer">
+        <div>
+          <strong>내 가족이 쓰는 안경, 안경가족 — 글라스패밀리 군포 산본점 (금정역점)</strong><br>
+          경기도 군포시 산본천로 201, 1층 · 금정역 도보 4분 · 측면 고객 주차 · 매일 10:00~20:30 (예약 시 21:00) · ★ 네이버 평점 4.48 · 리뷰 946 · 23년 베테랑
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <a href="tel:031-398-2247">☎ 031-398-2247</a>
+          <a href="https://blog.naver.com/gfsab">블로그</a>
+          <a href="https://kakiwa28-beep.github.io/">공식 안내</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ===== Navigation =====
+  const tabs = document.querySelectorAll('.nav-tab');
+  const modules = document.querySelectorAll('.module');
+  function switchTab(id) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+    modules.forEach(m => m.classList.toggle('active', m.id === 'tab-' + id));
+    if (id === 'refraction') renderRefraction();
+    if (id === 'progressive') renderProgressive();
+    if (id === 'binocular') renderBinocular();
+    if (id === 'disease') renderDisease();
+    if (id === 'family') { renderMyopiaControl(); renderCvd(); }
+    if (id === 'thickness') { renderThickness(); renderCoat(); renderVertex(); }
+    if (id === 'notes') renderSummary();
+    if (id === 'face') { renderFace(); renderFit(); }
+    if (id === 'distortion') renderDistortion();
+    if (id === 'uv') { renderUvSpectrum(); renderAge(); }
+    if (id === 'contact') renderContact();
+  }
+  tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+  document.getElementById('jumpSummaryBtn').addEventListener('click', () => switchTab('notes'));
+
+  // ===== Drag Compare Helper =====
+  function setupCompare(wrapId, overlayId, dividerId, handleId) {
+    const wrap = document.getElementById(wrapId);
+    const overlay = document.getElementById(overlayId);
+    const divider = document.getElementById(dividerId);
+    const handle = document.getElementById(handleId);
+    let dragging = false;
+    function apply(p) {
+      const pct = Math.max(4, Math.min(96, p));
+      overlay.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      divider.style.left = pct + '%';
+      handle.style.left = pct + '%';
+    }
+    apply(50);
+    const move = e => {
+      const r = wrap.getBoundingClientRect();
+      const x = e.touches ? e.touches[0].clientX : e.clientX;
+      apply(((x - r.left) / r.width) * 100);
+    };
+    wrap.addEventListener('pointerdown', e => { dragging = true; wrap.setPointerCapture(e.pointerId); move(e); });
+    wrap.addEventListener('pointermove', e => { if (dragging) move(e); });
+    wrap.addEventListener('pointerup', () => dragging = false);
+    wrap.addEventListener('pointercancel', () => dragging = false);
+  }
+
+  // ===== Scene Library (5 Rich Scenarios!) =====
+  function drawScene(ctx, w, h, scene) {
+    ctx.save();
+    ctx.clearRect(0, 0, w, h);
+    if (scene === 'driving') {
+      // Highway + Dashboard + Navigation + Steering Wheel
+      const sky = ctx.createLinearGradient(0, 0, 0, h*0.48);
+      sky.addColorStop(0, '#0D1C36'); sky.addColorStop(1, '#27446E');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      // distant road horizon
+      ctx.fillStyle = '#2B3442';
+      ctx.beginPath(); ctx.moveTo(0, h*0.58); ctx.lineTo(w, h*0.58); ctx.lineTo(w, h*0.46); ctx.lineTo(0, h*0.46); ctx.fill();
+      ctx.fillStyle = '#384150'; ctx.fillRect(0, h*0.46, w, h*0.24);
+      // road lanes
+      ctx.strokeStyle = '#F4D47A'; ctx.lineWidth = 4; ctx.setLineDash([24, 18]);
+      ctx.beginPath(); ctx.moveTo(w*0.5, h*0.46); ctx.lineTo(w*0.5, h*0.72); ctx.stroke();
+      ctx.setLineDash([]);
+      // green highway sign
+      ctx.fillStyle = '#0F7A52'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(w*0.22, h*0.10, w*0.56, h*0.16, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.font = 'bold 26px Pretendard, sans-serif'; ctx.fillText('산본 IC 1.2km  |  금정역 400m', w*0.5, h*0.185);
+      ctx.font = 'bold 16px Pretendard, sans-serif'; ctx.fillText('↑ 직진 군포시청   → 우회전 산본시장', w*0.5, h*0.23);
+      ctx.textAlign = 'left';
+      // oncoming car headlights
+      ctx.fillStyle = '#243248'; ctx.beginPath(); ctx.roundRect(w*0.30, h*0.40, 110, 44, 10); ctx.fill();
+      [w*0.32, w*0.40].forEach(lx => {
+        const g = ctx.createRadialGradient(lx, h*0.44, 2, lx, h*0.44, 34);
+        g.addColorStop(0, 'rgba(255,248,195,0.95)'); g.addColorStop(1, 'rgba(255,248,195,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx, h*0.44, 34, 0, Math.PI*2); ctx.fill();
+      });
+      // Car dashboard (MID)
+      ctx.fillStyle = '#141B26'; ctx.beginPath(); ctx.roundRect(0, h*0.58, w, h*0.42, 0); ctx.fill();
+      ctx.strokeStyle = '#2E3C52'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, h*0.58); ctx.lineTo(w, h*0.58); ctx.stroke();
+      // Navigation screen (MID)
+      ctx.fillStyle = '#1E2D45'; ctx.strokeStyle = '#536A8A'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(w*0.56, h*0.60, w*0.34, h*0.24, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#8FE2FB'; ctx.font = 'bold 15px Pretendard, sans-serif'; ctx.fillText('내비게이션 · 300m 앞 우회전', w*0.585, h*0.66);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Barlow Condensed, sans-serif'; ctx.fillText('도착 예정 18:45  |  60 km/h', w*0.585, h*0.725);
+      ctx.fillStyle = '#F6D58D'; ctx.font = '13px Pretendard, sans-serif'; ctx.fillText('중간 거리 계기판·네비 선명 확인', w*0.585, h*0.785);
+      // Speedometer gauge (MID-NEAR)
+      ctx.fillStyle = '#0D1521'; ctx.strokeStyle = '#3B4F6B'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(w*0.10, h*0.61, w*0.36, h*0.22, 16); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#46E0A0'; ctx.font = 'bold 44px Barlow Condensed, sans-serif'; ctx.fillText('68 km/h', w*0.16, h*0.73);
+      ctx.fillStyle = '#DCE7F5'; ctx.font = '14px Pretendard, sans-serif'; ctx.fillText('주행거리 42,180 km · 연료 72%', w*0.145, h*0.79);
+      // Smartphone bottom hint (NEAR)
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(w*0.34, h*0.86, w*0.32, h*0.12, 10); ctx.fill();
+      ctx.fillStyle = '#111B2B'; ctx.font = 'bold 14px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('주차장 입구 · 정차 후 문자 확인', w*0.5, h*0.935); ctx.textAlign = 'left';
+    } else if (scene === 'office') {
+      // Bright modern office: Window (FAR), Monitor (MID), Keyboard & Document (NEAR)
+      ctx.fillStyle = '#E8EEF6'; ctx.fillRect(0, 0, w, h);
+      // Window far top
+      const wg = ctx.createLinearGradient(0, 0, 0, h*0.30);
+      wg.addColorStop(0, '#78B6E8'); wg.addColorStop(1, '#DCEFFA');
+      ctx.fillStyle = wg; ctx.fillRect(w*0.06, h*0.04, w*0.88, h*0.24);
+      ctx.strokeStyle = '#9BA9BC'; ctx.lineWidth = 6; ctx.strokeRect(w*0.06, h*0.04, w*0.88, h*0.24);
+      ctx.fillStyle = '#1D3557'; ctx.font = 'bold 19px Pretendard, sans-serif';
+      ctx.fillText('창밖 먼 거리 (약 5m 이상 · 회의실 시계 02:35)', w*0.25, h*0.17);
+      // Desk surface
+      ctx.fillStyle = '#C9B193'; ctx.fillRect(0, h*0.64, w, h*0.36);
+      // Dual / wide PC Monitor (MID)
+      ctx.fillStyle = '#1A2434'; ctx.beginPath(); ctx.roundRect(w*0.15, h*0.24, w*0.70, h*0.38, 12); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(w*0.17, h*0.265, w*0.66, h*0.32, 6); ctx.fill();
+      ctx.fillStyle = '#0A7EA4'; ctx.fillRect(w*0.17, h*0.265, w*0.66, 36);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 16px Pretendard, sans-serif'; ctx.fillText('업무 모니터 (중간 거리 60~80cm) — 월간 매출 보고서', w*0.20, h*0.312);
+      ctx.fillStyle = '#1E293B'; ctx.font = 'bold 17px Pretendard, sans-serif';
+      ctx.fillText('항목                 11월        12월        증감', w*0.22, h*0.39);
+      ctx.font = '16px Pretendard, sans-serif';
+      ctx.fillText('안경 맞춤 상담       142건       188건      +32%', w*0.22, h*0.445);
+      ctx.fillText('다초점 재상담         38건        54건      +42%', w*0.22, h*0.495);
+      ctx.fillText('어린이 시력 점검      61건        79건      +29%', w*0.22, h*0.545);
+      // Stand
+      ctx.fillStyle = '#334155'; ctx.fillRect(w*0.46, h*0.62, w*0.08, h*0.06);
+      // Document & Keyboard (NEAR)
+      ctx.fillStyle = '#2A3342'; ctx.beginPath(); ctx.roundRect(w*0.10, h*0.74, w*0.40, h*0.19, 8); ctx.fill();
+      ctx.fillStyle = '#64748B';
+      for (let r=0;r<3;r++) for (let c=0;c<10;c++) ctx.fillRect(w*0.12 + c*28, h*0.765 + r*26, 22, 18);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(w*0.55, h*0.70, w*0.36, h*0.26, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111B2B'; ctx.font = 'bold 15px Pretendard, sans-serif'; ctx.fillText('근거리 서류·스마트폰 (40cm)', w*0.58, h*0.76);
+      ctx.font = '13.5px Pretendard, sans-serif';
+      ctx.fillText('• 계약서 세부 조항 확인', w*0.58, h*0.815);
+      ctx.fillText('• 영수증 숫자: 128,500원', w*0.58, h*0.86);
+      ctx.fillText('• 작은 글씨 피로 없이 보이나요?', w*0.58, h*0.905);
+    } else if (scene === 'cafe') {
+      // Cafe: Menu board (FAR), Counter/Friend (MID), Coffee & Phone (NEAR)
+      ctx.fillStyle = '#F2E7D8'; ctx.fillRect(0, 0, w, h);
+      // Chalkboard menu (FAR)
+      ctx.fillStyle = '#24302A'; ctx.strokeStyle = '#7A5434'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.roundRect(w*0.09, h*0.05, w*0.82, h*0.26, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#F6E7B9'; ctx.textAlign = 'center';
+      ctx.font = 'bold 26px Pretendard, sans-serif'; ctx.fillText('CAFE MENU  (먼 거리 4m)', w*0.5, h*0.13);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 19px Pretendard, sans-serif';
+      ctx.fillText('아메리카노 4,500   ·   카페라떼 5,000   ·   바닐라 5,500', w*0.5, h*0.215);
+      ctx.fillText('생크림 케이크 6,800   ·   자몽에이드 5,800', w*0.5, h*0.27);
+      ctx.textAlign = 'left';
+      // Wooden cafe table (MID-NEAR)
+      ctx.fillStyle = '#9C7248'; ctx.fillRect(0, h*0.58, w, h*0.42);
+      // Mid-ground cup & cake
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.roundRect(w*0.14, h*0.46, 130, 100, 16); ctx.fill();
+      ctx.fillStyle = '#6B4226'; ctx.beginPath(); ctx.ellipse(w*0.14+65, h*0.47, 54, 16, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#FFF8EE'; ctx.font = 'bold 15px Pretendard, sans-serif'; ctx.fillText('앞사람 얼굴·대화 (1~1.5m)', w*0.44, h*0.47);
+      ctx.fillStyle = '#2B1F16'; ctx.font = 'bold 16px Pretendard, sans-serif'; ctx.fillText('자연스러운 시선 이동이 중요해요', w*0.44, h*0.52);
+      // Phone & receipt on table (NEAR)
+      ctx.fillStyle = '#182436'; ctx.beginPath(); ctx.roundRect(w*0.30, h*0.66, w*0.44, h*0.29, 14); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(w*0.32, h*0.685, w*0.40, h*0.24, 8); ctx.fill();
+      ctx.fillStyle = '#0A7EA4'; ctx.font = 'bold 15px Pretendard, sans-serif'; ctx.fillText('모바일 주문 · 영수증 (40cm)', w*0.35, h*0.74);
+      ctx.fillStyle = '#111B2B'; ctx.font = '14px Pretendard, sans-serif';
+      ctx.fillText('아메리카노(ICE) x 2   9,000원', w*0.35, h*0.80);
+      ctx.fillText('쿠폰 적용 -1,000원 · 합계 8,000원', w*0.35, h*0.855);
+    } else if (scene === 'reading') {
+      // Living room: TV (FAR), Book/Newspaper (NEAR)
+      ctx.fillStyle = '#E6E1D9'; ctx.fillRect(0, 0, w, h);
+      // TV on wall (FAR)
+      ctx.fillStyle = '#18202C'; ctx.beginPath(); ctx.roundRect(w*0.22, h*0.06, w*0.56, h*0.26, 10); ctx.fill();
+      ctx.fillStyle = '#2B5B84'; ctx.beginPath(); ctx.roundRect(w*0.24, h*0.08, w*0.52, h*0.22, 6); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.font = 'bold 22px Pretendard, sans-serif'; ctx.fillText('TV 뉴스 자막 (먼 거리 3m)', w*0.5, h*0.18);
+      ctx.fillStyle = '#F6D58D'; ctx.font = 'bold 16px Pretendard, sans-serif'; ctx.fillText('오늘 군포시 맑음 · 최저 -5°C / 최고 4°C', w*0.5, h*0.25);
+      ctx.textAlign = 'left';
+      // Open book (NEAR)
+      ctx.fillStyle = '#FDFBF7'; ctx.strokeStyle = '#8C7B65'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(w*0.08, h*0.42, w*0.84, h*0.52, 12); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#D6CBB8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(w*0.5, h*0.42); ctx.lineTo(w*0.5, h*0.94); ctx.stroke();
+      ctx.fillStyle = '#1F2937';
+      ctx.font = 'bold 18px Pretendard, sans-serif'; ctx.fillText('가까운 책·신문 (35~40cm)', w*0.12, h*0.50);
+      ctx.font = '15px Pretendard, sans-serif';
+      ['글씨가 뭉개지거나 팔을 점점', '멀리 뻗게 되진 않으셨나요?', '','돋보기는 책은 아주 넓지만', 'TV를 볼 땐 벗어야 합니다.'].forEach((ln,i)=>ctx.fillText(ln, w*0.12, h*0.57 + i*34));
+      ctx.font = 'bold 18px Pretendard, sans-serif'; ctx.fillText('약봉투·스마트폰 작은 글씨', w*0.54, h*0.50);
+      ctx.font = '14px Pretendard, sans-serif';
+      ['[복용 안내] 1일 3회 식후 30분', '운전·기계 조작 시 졸음 주의', '', '유통기한: 2027년 08월 15일', '제조번호: GF-2026-0946'].forEach((ln,i)=>ctx.fillText(ln, w*0.54, h*0.57 + i*34));
+    } else {
+      // default 'street'
+      const sky = ctx.createLinearGradient(0, 0, 0, h*0.56);
+      sky.addColorStop(0, '#5FA3DC'); sky.addColorStop(1, '#CBE4F7');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+      const bCols = ['#7B93AB','#8FA5BC','#6B8299'];
+      [[0,0.22,0.12],[0.11,0.18,0.14],[0.24,0.26,0.11],[0.58,0.20,0.13],[0.70,0.25,0.12],[0.81,0.17,0.19]].forEach(([x,y,bw],i)=>{
+        ctx.fillStyle = bCols[i%3]; ctx.fillRect(x*w, y*h, bw*w, h*0.36);
+        ctx.fillStyle = '#DCEAF6';
+        for (let r=0;r<5;r++) for (let c=0;c<3;c++) ctx.fillRect(x*w+10+c*24, y*h+14+r*22, 12, 12);
+      });
+      ctx.fillStyle = '#4E5866'; ctx.fillRect(0, h*0.56, w, h*0.44);
+      ctx.fillStyle = '#B7C0CC'; ctx.fillRect(0, h*0.56, w, h*0.05);
+      ctx.strokeStyle = '#F4D47A'; ctx.lineWidth = 4; ctx.setLineDash([28,22]);
+      ctx.beginPath(); ctx.moveTo(w*0.48, h*0.61); ctx.lineTo(w*0.32, h); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#0F7A52'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(w*0.08, h*0.24, w*0.27, h*0.18, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Pretendard, sans-serif'; ctx.fillText('산본역 400m', w*0.105, h*0.315);
+      ctx.font = 'bold 17px Pretendard, sans-serif'; ctx.fillText('금정역 ← 6번 출구', w*0.105, h*0.375);
+      ctx.fillStyle = '#8894A4'; ctx.fillRect(w*0.21, h*0.42, 8, h*0.18);
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2B3A4E'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(w*0.62, h*0.22, w*0.30, h*0.31, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#111B2B'; ctx.textAlign = 'center';
+      ctx.font = 'bold 34px Barlow Condensed, sans-serif'; ctx.fillText('0.2   E  3  8', w*0.77, h*0.30);
+      ctx.font = 'bold 24px Barlow Condensed, sans-serif'; ctx.fillText('0.5   F  P  T  O  Z', w*0.77, h*0.37);
+      ctx.font = 'bold 17px Barlow Condensed, sans-serif'; ctx.fillText('0.8   L  P  E  D  P  C', w*0.77, h*0.43);
+      ctx.font = 'bold 13px Pretendard, sans-serif'; ctx.fillText('1.0  선명하게 보이시나요?', w*0.77, h*0.485);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#222A35'; ctx.beginPath(); ctx.roundRect(w*0.44, h*0.23, 38, 100, 10); ctx.fill();
+      ctx.fillStyle = '#FF4D4D'; ctx.beginPath(); ctx.arc(w*0.44+19, h*0.23+20, 10, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2EE67D'; ctx.beginPath(); ctx.arc(w*0.44+19, h*0.23+80, 10, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#182436'; ctx.strokeStyle = '#6D819E'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(w*0.64, h*0.68, w*0.28, h*0.27, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(w*0.655, h*0.705, w*0.25, h*0.22, 8); ctx.fill();
+      ctx.fillStyle = '#0A7EA4'; ctx.font = 'bold 14px Pretendard, sans-serif'; ctx.fillText('근거리 문자·영수증', w*0.675, h*0.745);
+      ctx.fillStyle = '#1D293B'; ctx.font = '13px Pretendard, sans-serif';
+      ctx.fillText('약 복용: 식후 30분 1정', w*0.675, h*0.79);
+      ctx.fillText('영수증 합계: 85,000원', w*0.675, h*0.83);
+      ctx.fillText('작은 글씨가 선명한가요?', w*0.675, h*0.875);
+    }
+    ctx.restore();
+  }
+
+  // ===== 01. REFRACTION =====
+  let refractMode = 'normal', refractScene = 'street';
+  const refractClean = document.getElementById('refractCleanCanvas');
+  const refractSim = document.getElementById('refractSimCanvas');
+  const refractPower = document.getElementById('refractPower');
+  const astigAxis = document.getElementById('astigAxis');
+  setupCompare('refractCompare', 'refractOverlay', 'refractDivider', 'refractHandle');
+
+  const refractInfo = {
+    normal: { badge: '정상 정시', tag: '정시 (정상)', explain: '<strong>정시</strong>는 빛이 망막에 정확히 한 점으로 맺힙니다. 먼 곳 표지판과 가까운 글씨 모두 또렷합니다.', tip: '40대 전후부터 조절력이 줄어 가까운 곳이 서서히 흐려질 수 있어 연 1회 시력 점검을 권장합니다.' },
+    myopia: { badge: '근시 시뮬레이션', tag: '근시 (멀리 흐림)', explain: '<strong>근시</strong>는 빛이 <strong>망막 앞</strong>에 맺혀 가까운 곳은 잘 보이지만 <strong>먼 간판·신호등</strong>이 흐립니다.', tip: '오목렌즈(-)로 초점을 망막 위로 밀어 교정합니다. 고도근시는 1.67~1.74 고굴절 비구면이 얇고 가볍습니다.' },
+    hyperopia: { badge: '원시 시뮬레이션', tag: '원시 (피로·근거리 흐림)', explain: '<strong>원시</strong>는 빛이 <strong>망막 뒤</strong>에 맺히려 해 눈이 계속 힘을 쓰며 <strong>피로·두통</strong>이 쉽게 옵니다.', tip: '볼록렌즈(+)로 초점을 망막 앞으로 당겨 눈이 힘을 빼고 편하게 볼 수 있도록 돕습니다.' },
+    astigmatism: { badge: '난시 (방향성 번짐)', tag: '난시 (빛 번짐·겹침)', explain: '<strong>난시</strong>는 각막이 럭비공처럼 한 방향으로 더 굽어 초점이 두 개로 갈라지고 글자·야간 불빛이 번집니다.', tip: '난시는 정확한 <strong>도수 + 축 각도</strong>가 핵심입니다. 타매장 안경이 어지러운 흔한 원인입니다.' },
+    presbyopia: { badge: '노안 시뮬레이션', tag: '노안 (근거리 흐림)', explain: '<strong>노안</strong>은 수정체 탄력 저하로 <strong>가까운 초점 조절력</strong>이 약해진 자연스러운 변화입니다.', tip: '단초점 돋보기, 오피스, 누진다초점 중 하루 생활 거리(운전·PC·독서)에 맞춰 고르면 편합니다.' }
+  };
+  const sceneNames = { street:'도로·거리', driving:'야간 운전', office:'사무실·PC', cafe:'카페·메뉴판', reading:'독서·스마트폰' };
+
+  document.querySelectorAll('#refractPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#refractPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); refractMode = b.dataset.mode;
+    document.getElementById('astigAxisGroup').classList.toggle('hidden', refractMode !== 'astigmatism');
+    renderRefraction();
+  }));
+  document.querySelectorAll('#refractScenePills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#refractScenePills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); refractScene = b.dataset.scene;
+    renderRefraction();
+  }));
+  refractPower.addEventListener('input', renderRefraction);
+  astigAxis.addEventListener('input', renderRefraction);
+
+  function renderRefraction() {
+    const cctx = refractClean.getContext('2d'), sctx = refractSim.getContext('2d');
+    const w = 800, h = 500;
+    drawScene(cctx, w, h, refractScene);
+    const p = Number(refractPower.value), axis = Number(astigAxis.value);
+    const dLabel = refractMode === 'normal' ? '0.00 D' : refractMode === 'myopia' ? '-'+(p*0.08).toFixed(2)+' D' : refractMode === 'hyperopia' ? '+'+(p*0.06).toFixed(2)+' D' : refractMode === 'astigmatism' ? '-'+(p*0.04).toFixed(2)+' D' : 'ADD +'+(0.75+p*0.0225).toFixed(2)+' D';
+    document.getElementById('refractPowerVal').textContent = dLabel;
+    document.getElementById('astigAxisVal').textContent = axis + '°';
+    document.getElementById('refractStageLabel').textContent = sceneNames[refractScene] + ' 시야 비교';
+    document.getElementById('refractBadge').textContent = refractInfo[refractMode].badge;
+    document.getElementById('refractRightTag').textContent = refractInfo[refractMode].tag;
+    document.getElementById('refractExplain').innerHTML = refractInfo[refractMode].explain;
+    document.getElementById('refractTip').innerHTML = '<strong>안경사 한 줄 팁</strong><br>' + refractInfo[refractMode].tip;
+
+    sctx.save(); sctx.clearRect(0, 0, w, h);
+    if (refractMode === 'normal' || p === 0) { sctx.drawImage(refractClean, 0, 0); }
+    else if (refractMode === 'myopia') {
+      const b = (p/100)*9; sctx.filter = `blur(${b.toFixed(1)}px)`; sctx.drawImage(refractClean, 0, 0); sctx.filter = 'none';
+      sctx.save(); sctx.beginPath(); sctx.rect(0, h*0.64, w, h*0.36); sctx.clip();
+      sctx.filter = `blur(${(b*0.1).toFixed(1)}px)`; sctx.drawImage(refractClean, 0, 0); sctx.restore();
+    } else if (refractMode === 'hyperopia' || refractMode === 'presbyopia') {
+      const b = (p/100)*(refractMode==='presbyopia'?9.5:6);
+      sctx.filter = `blur(${(refractMode==='presbyopia'?0:b*0.45).toFixed(1)}px)`; sctx.drawImage(refractClean, 0, 0); sctx.filter = 'none';
+      sctx.save(); sctx.beginPath(); sctx.rect(0, h*0.58, w, h*0.42); sctx.clip();
+      sctx.filter = `blur(${b.toFixed(1)}px)`; sctx.drawImage(refractClean, 0, 0); sctx.restore();
+    } else {
+      const st = (p/100)*11, rad = axis*Math.PI/180, dx = Math.cos(rad)*st, dy = Math.sin(rad)*st;
+      sctx.filter = `blur(${(st*0.2).toFixed(1)}px)`; sctx.drawImage(refractClean, 0, 0);
+      for (const m of [-1,-0.5,0.5,1]) { sctx.globalAlpha = 0.24; sctx.drawImage(refractClean, dx*m, dy*m); }
+    }
+    sctx.restore();
+
+    const rayG = document.getElementById('rayGroup'), focalG = document.getElementById('focalGroup');
+    let fx = 304;
+    if (refractMode === 'myopia') fx = 304 - (p/100)*52;
+    if (refractMode === 'hyperopia') fx = 304 + (p/100)*38;
+    if (refractMode === 'presbyopia') fx = 304 + (p/100)*44;
+    if (refractMode === 'astigmatism') {
+      const f1 = 274 - (p/100)*20, f2 = 312 + (p/100)*16;
+      rayG.innerHTML = `<path d="M 10 66 L 204 66 L ${f1} 90 L ${f2} 96"/><path d="M 10 114 L 204 114 L ${f1} 90 L ${f2} 84"/><path d="M 10 78 L 204 78 L ${f2} 90" stroke="#8FE2FB"/><path d="M 10 102 L 204 102 L ${f2} 90" stroke="#8FE2FB"/>`;
+      focalG.innerHTML = `<circle cx="${f1}" cy="90" r="6" fill="#F6D58D"/><circle cx="${f2}" cy="90" r="6" fill="#8FE2FB"/><text x="${f1}" y="68" text-anchor="middle" fill="#F6D58D" font-size="11" font-weight="700">초점 1</text><text x="${f2}" y="122" text-anchor="middle" fill="#8FE2FB" font-size="11" font-weight="700">초점 2</text>`;
+    } else {
+      rayG.innerHTML = `<path d="M 10 66 L 204 66 L ${fx} 90"/><path d="M 10 114 L 204 114 L ${fx} 90"/>`;
+      focalG.innerHTML = `<circle cx="${fx}" cy="90" r="6.5" fill="${refractMode==='normal'?'#46E0A0':'#F6D58D'}"/><text x="${Math.min(342,fx)}" y="72" text-anchor="middle" fill="${refractMode==='normal'?'#46E0A0':'#F6D58D'}" font-size="11" font-weight="700">${refractMode==='normal'?'망막 위!':(fx<300?'망막 앞':'망막 뒤')}</text>`;
+    }
+  }
+
+  // ===== 02. PROGRESSIVE / SINGLE VISION + SCENE SWITCH =====
+  let progLens = 'std_pal', progScene = 'driving';
+  const progAdd = document.getElementById('progAdd');
+  document.querySelectorAll('#progPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#progPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); progLens = b.dataset.lens; renderProgressive();
+  }));
+  document.querySelectorAll('#progScenePills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#progScenePills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); progScene = b.dataset.scene; renderProgressive();
+  }));
+  progAdd.addEventListener('input', renderProgressive);
+
+  const progData = {
+    sv_far: { title:'단초점 (원용)', badge:'먼 거리 전체 선명', far:'아주 넓음', mid:'제한적', near:'흐림 (노안 시)', explain:'<strong>단초점 원용</strong>은 먼 곳(운전·간판·TV)이 렌즈 끝까지 시원하게 보입니다. 다만 노안이 진행되면 계기판·스마트폰 볼 때 <strong>벗거나 돋보기로 바꿔 써야</strong> 합니다.' },
+    reading: { title:'단초점 (돋보기)', badge:'근거리 전용', far:'흐림', mid:'좁음', near:'아주 넓음', explain:'<strong>단초점 돋보기</strong>는 책·스마트폰·약봉투(약 40cm)가 화면 끝까지 또렷합니다. 대신 <strong>멀리 볼 때는 꼭 벗어야</strong> 합니다.' },
+    bifocal: { title:'이중초점', badge:'경계선 있음', far:'넓음', mid:'없음 (단절)', near:'중간', explain:'<strong>이중초점</strong>은 원거리·근거리는 뚜렷하지만 <strong>중간 거리(PC·계기판)</strong>가 끊기고 겉으로 경계선이 보입니다.' },
+    std_pal: { title:'일반 누진다초점', badge:'가성비 입문형', far:'넓음', mid:'보통', near:'좁음', explain:'<strong>일반 누진다초점</strong>은 한 안경으로 원·중·근을 모두 볼 수 있지만 양옆 <strong>주변부 왜곡</strong>이 상대적으로 넓어 적응과 정확한 설계가 중요합니다.' },
+    prem_pal: { title:'고급 맞춤형 누진', badge:'넓은 시야·편한 적응', far:'매우 넓음', mid:'넓음', near:'넓음', explain:'<strong>고급 맞춤형 누진</strong>은 눈동자 높이·경사각·생활 습관을 반영해 <strong>주변부 울렁거림을 줄이고</strong> 중간·근거리 통로를 크게 넓힌 설계입니다.' },
+    office: { title:'오피스 (중·근용)', badge:'실내·PC 최적화', far:'제한적 (2~4m)', mid:'아주 넓음', near:'아주 넓음', explain:'<strong>오피스 렌즈</strong>는 운전 시야를 줄인 대신 <strong>모니터부터 키보드·서류·폰</strong>까지를 엄청 넓고 편하게 설계합니다.' }
+  };
+  const sceneTips = {
+    driving: '<strong>운전 상황 팁</strong>: 먼 표지판 + 계기판·내비게이션을 번갈아 봐야 해서 원거리·중간 시야가 넓은 <strong>맞춤형 누진</strong> 만족도가 가장 높습니다.',
+    office: '<strong>사무실·PC 상황 팁</strong>: 모니터가 60~80cm 정면에 있어 일반 누진은 턱을 치켜들기 쉽습니다. 장시간 PC 업무엔 <strong>오피스 렌즈</strong>가 훨씬 편합니다.',
+    cafe: '<strong>카페·일상 상황 팁</strong>: 먼 메뉴판, 앞사람 얼굴(1.5m), 테이블 스마트폰(40cm)을 자연스럽게 오가려면 <strong>원·중·근 누진다초점</strong>이 가장 실용적입니다.',
+    reading: '<strong>독서·스마트폰 상황 팁</strong>: 오래 독서만 하신다면 넓은 <strong>단초점 돋보기</strong>가 최고고, TV도 함께 보신다면 <strong>누진다초점</strong>이 편합니다.'
+  };
+
+  function renderProgressive() {
+    const canvas = document.getElementById('progCanvas'), ctx = canvas.getContext('2d');
+    const w = 800, h = 520, add = Number(progAdd.value), info = progData[progLens];
+    document.getElementById('progAddVal').textContent = '+' + add.toFixed(2) + ' D';
+    document.getElementById('progStageLabel').textContent = `${info.title} · ${sceneNames[progScene]}`;
+    document.getElementById('progBadge').textContent = info.badge;
+    document.getElementById('zoneFar').textContent = info.far;
+    document.getElementById('zoneMid').textContent = info.mid;
+    document.getElementById('zoneNear').textContent = info.near;
+    document.getElementById('progExplain').innerHTML = info.explain;
+    document.getElementById('progSceneTip').innerHTML = sceneTips[progScene];
+
+    drawScene(ctx, w, h, progScene);
+    const blurAmt = 3.2 + add * 2.1;
+    const temp = document.createElement('canvas'); temp.width = w; temp.height = h;
+    const tctx = temp.getContext('2d'); tctx.filter = `blur(${blurAmt.toFixed(1)}px)`; tctx.drawImage(canvas, 0, 0);
+    const f = (add - 0.75) / 2.25;
+
+    ctx.save(); ctx.beginPath();
+    if (progLens === 'sv_far') {
+      ctx.rect(0, h*0.52, w, h*0.48);
+    } else if (progLens === 'reading') {
+      ctx.rect(0, 0, w, h*0.56);
+    } else if (progLens === 'bifocal') {
+      ctx.rect(0, h*0.38, w, h*0.20);
+    } else if (progLens === 'std_pal') {
+      const hw = 102 - f*32, nw = 88 - f*24;
+      ctx.moveTo(0, h*0.29); ctx.lineTo(w*0.5-260, h*0.33); ctx.quadraticCurveTo(w*0.5-hw, h*0.56, w*0.5-nw, h*0.84); ctx.lineTo(w*0.5-nw-25, h); ctx.lineTo(0, h); ctx.closePath();
+      ctx.moveTo(w, h*0.29); ctx.lineTo(w*0.5+260, h*0.33); ctx.quadraticCurveTo(w*0.5+hw, h*0.56, w*0.5+nw, h*0.84); ctx.lineTo(w*0.5+nw+25, h); ctx.lineTo(w, h); ctx.closePath();
+    } else if (progLens === 'prem_pal') {
+      const hw = 175 - f*28, nw = 180 - f*24;
+      ctx.moveTo(0, h*0.38); ctx.lineTo(w*0.5-310, h*0.40); ctx.quadraticCurveTo(w*0.5-hw, h*0.60, w*0.5-nw, h*0.88); ctx.lineTo(0, h); ctx.closePath();
+      ctx.moveTo(w, h*0.38); ctx.lineTo(w*0.5+310, h*0.40); ctx.quadraticCurveTo(w*0.5+hw, h*0.60, w*0.5+nw, h*0.88); ctx.lineTo(w, h); ctx.closePath();
+    } else if (progLens === 'office') {
+      ctx.rect(0, 0, w, h*0.25);
+    }
+    ctx.clip(); ctx.drawImage(temp, 0, 0);
+    ctx.fillStyle = (progLens === 'office' || progLens === 'sv_far' || progLens === 'reading') ? 'rgba(14,31,56,0.38)' : 'rgba(198,96,56,0.28)';
+    ctx.fillRect(0, 0, w, h); ctx.restore();
+
+    if (progLens === 'std_pal' || progLens === 'prem_pal') {
+      ctx.strokeStyle = '#F6D58D'; ctx.lineWidth = 2.5; ctx.setLineDash([8,6]);
+      const hw = progLens === 'std_pal' ? 102 - f*32 : 175 - f*28;
+      ctx.beginPath(); ctx.moveTo(w*0.5-hw, h*0.42); ctx.lineTo(w*0.5-hw, h*0.92); ctx.moveTo(w*0.5+hw, h*0.42); ctx.lineTo(w*0.5+hw, h*0.92); ctx.stroke(); ctx.setLineDash([]);
+    } else if (progLens === 'bifocal') {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(w*0.28, h*0.62, w*0.44, h*0.28, 120); ctx.stroke();
+    }
+  }
+
+  // ===== 03. BINOCULAR =====
+  let binoMode = 'ortho';
+  const binoDelta = document.getElementById('binoDelta'), binoPrism = document.getElementById('binoPrism');
+  document.querySelectorAll('#binoPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#binoPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); binoMode = b.dataset.bino;
+    if (binoMode === 'ortho') { binoDelta.value = 0; binoPrism.value = 0; }
+    else if (Number(binoDelta.value) === 0) binoDelta.value = 5;
+    renderBinocular();
+  }));
+  binoDelta.addEventListener('input', renderBinocular);
+  binoPrism.addEventListener('input', renderBinocular);
+  const binoInfo = {
+    ortho:{ badge:'정상 정렬', explain:'두 눈 시선이 <strong>한 목표에 정확히</strong> 모여 깔끔한 입체 상으로 합쳐집니다.' },
+    eso:{ badge:'내사위·내사시 (안쪽 몰림)', explain:'시선이 목표보다 <strong>안쪽(코 방향)</strong>으로 몰리는 경향으로 피로·원거리 복시가 생길 수 있습니다.' },
+    exo:{ badge:'외사위·외사시 (바깥쪽 벌어짐)', explain:'눈이 쉴 때 <strong>바깥쪽(귀 방향)</strong>으로 벌어지며 피곤할 때 한쪽 눈을 감는 증상이 흔합니다.' },
+    hyper:{ badge:'상·하사위 (위아래 어긋남)', explain:'두 눈의 높이가 <strong>위아래로 어긋나</strong> 줄을 놓치거나 고개를 갸우뚱하게 됩니다.' }
+  };
+  function renderBinocular() {
+    const delta = Number(binoDelta.value), prism = Number(binoPrism.value), eff = delta*(1-prism/100);
+    document.getElementById('binoDeltaVal').textContent = delta.toFixed(1) + ' Δ';
+    document.getElementById('binoPrismVal').textContent = prism + '%';
+    document.getElementById('binoBadge').textContent = binoInfo[binoMode].badge + (prism>=95 && delta>0?' · 보정 완료':'');
+    document.getElementById('binoExplain').innerHTML = binoInfo[binoMode].explain;
+    const ox = binoMode==='eso'?eff*5.2:binoMode==='exo'?-eff*5.2:0, oy = binoMode==='hyper'?eff*3.8:0;
+    const pRx = 275 - (binoMode==='eso'?eff*1.4:binoMode==='exo'?-eff*1.4:0), pRy = 112 - (binoMode==='hyper'?eff*0.9:0);
+    document.getElementById('pupilR').setAttribute('cx', pRx); document.getElementById('pupilR').setAttribute('cy', pRy);
+    document.getElementById('binoRays').innerHTML = `<path d="M 145 100 L 210 24" stroke="#F6D58D"/><path d="M ${pRx} ${pRy-10} L ${210-ox*1.4} ${24-oy*1.2}" stroke="${eff<0.3?'#46E0A0':'#35B0D6'}" stroke-dasharray="${eff<0.3?'':'6 5'}"/>${prism>0&&delta>0?`<path d="M 275 88 L 210 24" stroke="#46E0A0" opacity="${prism/100}"/>`:''}`;
+    document.getElementById('dvLeft').style.transform = `translate(${-ox*0.35}px, ${oy*0.25}px)`;
+    document.getElementById('dvRight').style.transform = `translate(${ox*0.9}px, ${-oy*0.8}px)`;
+    document.getElementById('dvRight').style.opacity = eff < 0.2 ? '0' : '0.72';
+  }
+
+  // ===== 04. EYE DISEASES (9 + AMSLER) =====
+  let diseaseMode = 'cataract';
+  const disClean = document.getElementById('disCleanCanvas'), disSim = document.getElementById('disSimCanvas');
+  const disSeverity = document.getElementById('disSeverity');
+  setupCompare('diseaseCompare', 'disOverlay', 'disDivider', 'disHandle');
+
+  const diseaseInfo = {
+    cataract:{ title:'백내장 시야 변화 예시', tag:'백내장 예시', explain:'<strong>백내장</strong>은 수정체가 혼탁해져 안개 낀 듯 흐리고 야간 빛번짐·누런 색감이 생깁니다.', tip:'진행되면 안과에서 수술 시기를 상담받으셔야 합니다.' },
+    pco:{ title:'후발성 백내장 (수술 후 뿌연 혼탁)', tag:'후발성 예시', explain:'<strong>후발성 백내장</strong>은 백내장 수술 뒤 시간이 지나 인공수정체 뒷막이 뿌옇게 혼탁해져 다시 흐려지는 현상입니다.', tip:'안경 도수로 해결되지 않으며 안과에서 간단한 레이저(YAG) 여부를 확인합니다.' },
+    glaucoma:{ title:'녹내장 시야 변화 예시', tag:'녹내장 예시', explain:'<strong>녹내장</strong>은 시신경 손상으로 <strong>주변부 시야부터 서서히 좁아지는</strong> 특징이 있습니다.', tip:'정기 안압·시신경 검사가 핵심이며 안경으로 시야를 넓힐 수 없습니다.' },
+    amd:{ title:'황반변성 시야 변화 예시', tag:'황반변성 예시', explain:'<strong>황반변성</strong>은 중심부 글자가 <strong>휘어지거나 검게 가려지는</strong> 증상이 나타납니다.', tip:'암슬러 격자 이상이 보이면 지체 없이 안과 정밀 검진이 필요합니다.' },
+    diabetic:{ title:'당뇨망막병증 시야 예시', tag:'당뇨망막병증', explain:'망막 미세혈관 출혈·삼출물로 시야 군데군데가 <strong>얼룩지거나 검게 가려집니다</strong>.', tip:'당뇨병이 있다면 주기적인 안저 검사가 필수입니다.' },
+    rd:{ title:'망막박리 시야 예시 (응급)', tag:'커튼 가림 예시', explain:'<strong>망막박리</strong>는 망막이 떨어지며 시야 한쪽부터 <strong>검은 커튼을 친 듯</strong> 가려집니다.', tip:'응급 안과 질환입니다. 커튼 가림·번쩍임이 느껴지면 <strong>즉시 안과 응급실</strong>로 가셔야 합니다.' },
+    keratoconus:{ title:'원추각막 시야 예시', tag:'원추각막 예시', explain:'각막이 원뿔 모양으로 돌출되어 <strong>다중 겹침·심한 고스트 빛번짐</strong>이 나타납니다.', tip:'일반 안경으로 교정이 잘 안 될 때 안과 진료 및 특수 콘택트렌즈(RGP/공막) 상담을 권합니다.' },
+    floaters:{ title:'비문증 시야 예시', tag:'비문증 예시', explain:'밝은 하늘이나 흰 벽에서 점·실 모양 부유물이 떠다닙니다.', tip:'갑자기 개수가 늘거나 번쩍임(광시증)이 동반되면 즉시 안과 진료를 받으세요.' },
+    dryeye:{ title:'안구건조증 시야 예시', tag:'안구건조증', explain:'눈물막 불안정으로 모니터·오후 시간에 <strong>잠깐씩 뿌옇고 따갑습니다</strong>.', tip:'습도·깜박임 관리와 바람 차단 안경 착용이 도움 됩니다.' },
+    amsler:{ title:'암슬러 격자 (중심 시야 예시)', tag:'황반 왜곡 예시', explain:'바둑판 직선이 똑바로 보이는지, 중심 검은 점이 잘 보이는지 확인하는 교육용 격자입니다.', tip:'직선이 물결치듯 휘거나 빈 칸이 보이면 즉시 안과 진료를 받으셔야 합니다.' }
+  };
+
+  document.querySelectorAll('#diseasePills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#diseasePills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); diseaseMode = b.dataset.dis; renderDisease();
+  }));
+  disSeverity.addEventListener('input', renderDisease);
+
+  function drawAmsler(ctx, w, h, warpAmount) {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    const size = Math.min(w, h) * 0.84, sx = (w-size)/2, sy = (h-size)/2, cells = 18;
+    ctx.strokeStyle = '#141B29'; ctx.lineWidth = 1.8;
+    const warp = (x, y) => {
+      const dx = x-w/2, dy = y-h/2, d = Math.hypot(dx, dy), r = size*0.34;
+      if (warpAmount > 0 && d < r && d > 1) { const pull = Math.pow(1-d/r, 2)*warpAmount*28; return [x+(dx/d)*pull, y+(dy/d)*pull]; }
+      return [x, y];
+    };
+    for (let i=0;i<=cells;i++) {
+      ctx.beginPath(); for (let j=0;j<=cells*2;j++) { const [x,y]=warp(sx+(i/cells)*size, sy+(j/(cells*2))*size); j===0?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke();
+      ctx.beginPath(); for (let j=0;j<=cells*2;j++) { const [x,y]=warp(sx+(j/(cells*2))*size, sy+(i/cells)*size); j===0?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke();
+    }
+    ctx.fillStyle = '#111B2B'; ctx.beginPath(); ctx.arc(w/2, h/2, 6, 0, Math.PI*2); ctx.fill();
+    if (warpAmount > 0.25) {
+      const g = ctx.createRadialGradient(w/2, h/2, 4, w/2, h/2, size*0.24*warpAmount);
+      g.addColorStop(0,'rgba(30,30,30,0.88)'); g.addColorStop(1,'rgba(50,50,50,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(w/2, h/2, size*0.24*warpAmount, 0, Math.PI*2); ctx.fill();
+    }
+  }
+
+  function renderDisease() {
+    const cctx = disClean.getContext('2d'), sctx = disSim.getContext('2d'), w = 800, h = 500;
+    const sev = Number(disSeverity.value)/100, info = diseaseInfo[diseaseMode];
+    document.getElementById('diseaseStageTitle').textContent = info.title;
+    document.getElementById('disRightTag').textContent = info.tag;
+    document.getElementById('diseaseLevelBadge').textContent = `${sev<0.34?'초기':sev<0.7?'중기':'말기'} (${Math.round(sev*100)}%)`;
+    document.getElementById('disSeverityVal').textContent = Math.round(sev*100) + '%';
+    document.getElementById('disExplain').innerHTML = info.explain;
+    document.getElementById('disOpticalTip').innerHTML = '<strong>안경원 상담 안내</strong><br>' + info.tip;
+    if (diseaseMode === 'amsler') { drawAmsler(cctx, w, h, 0); drawAmsler(sctx, w, h, sev); return; }
+    drawScene(cctx, w, h, 'street');
+    sctx.save(); sctx.clearRect(0, 0, w, h);
+    if (diseaseMode === 'cataract' || diseaseMode === 'pco') {
+      sctx.filter = `blur(${(sev*8.5).toFixed(1)}px) contrast(${(1-sev*0.42).toFixed(2)}) sepia(${(sev*(diseaseMode==='pco'?0.18:0.45)).toFixed(2)})`;
+      sctx.drawImage(disClean, 0, 0); sctx.filter = 'none';
+      sctx.fillStyle = diseaseMode==='pco'?`rgba(240,244,248,${(sev*0.45).toFixed(2)})`:`rgba(245,232,195,${(sev*0.36).toFixed(2)})`;
+      sctx.fillRect(0, 0, w, h);
+    } else if (diseaseMode === 'glaucoma') {
+      sctx.drawImage(disClean, 0, 0);
+      const ir = Math.max(45, (1-sev*0.80)*380);
+      const g = sctx.createRadialGradient(w/2, h/2, ir*0.55, w/2, h/2, ir+95);
+      g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${Math.min(0.98,0.45+sev*0.55).toFixed(2)})`);
+      sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
+    } else if (diseaseMode === 'amd') {
+      sctx.drawImage(disClean, 0, 0);
+      const r = 40 + sev*170, g = sctx.createRadialGradient(w/2, h/2, r*0.18, w/2, h/2, r);
+      g.addColorStop(0,`rgba(20,20,20,${(0.3+sev*0.68).toFixed(2)})`); g.addColorStop(1,'rgba(40,38,34,0)');
+      sctx.fillStyle = g; sctx.beginPath(); sctx.arc(w/2, h/2, r, 0, Math.PI*2); sctx.fill();
+    } else if (diseaseMode === 'diabetic') {
+      sctx.filter = `blur(${(sev*2.6).toFixed(1)}px)`; sctx.drawImage(disClean, 0, 0); sctx.filter = 'none';
+      [[0.22,0.34,54],[0.48,0.28,64],[0.68,0.52,70],[0.36,0.68,48],[0.78,0.24,42]].forEach(([sx,sy,sr], idx)=>{
+        if (sev < idx*0.13) return;
+        const rr = sr*(0.4+sev*0.9), g = sctx.createRadialGradient(sx*w, sy*h, 4, sx*w, sy*h, rr);
+        g.addColorStop(0,`rgba(18,14,14,${Math.min(0.95,0.35+sev*0.65).toFixed(2)})`); g.addColorStop(1,'rgba(18,14,14,0)');
+        sctx.fillStyle = g; sctx.beginPath(); sctx.arc(sx*w, sy*h, rr, 0, Math.PI*2); sctx.fill();
+      });
+    } else if (diseaseMode === 'rd') {
+      sctx.drawImage(disClean, 0, 0);
+      const cutX = w * (1 - sev*0.72);
+      const g = sctx.createLinearGradient(cutX - 45, 0, cutX + 35, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.97)');
+      sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
+      sctx.fillStyle = '#000'; sctx.fillRect(cutX + 35, 0, w, h);
+    } else if (diseaseMode === 'keratoconus') {
+      sctx.filter = `blur(${(sev*2.2).toFixed(1)}px)`; sctx.drawImage(disClean, 0, 0);
+      const off = sev * 18;
+      [[off,-off*0.5],[-off*0.6,off*0.8],[off*0.4,off*0.9],[-off*0.9,-off*0.3]].forEach(([dx,dy])=>{
+        sctx.globalAlpha = 0.24; sctx.drawImage(disClean, dx, dy);
+      });
+    } else if (diseaseMode === 'floaters') {
+      sctx.drawImage(disClean, 0, 0);
+      sctx.strokeStyle = sctx.fillStyle = `rgba(30,36,44,${(0.25+sev*0.55).toFixed(2)})`;
+      for (let i=0;i<Math.round(4+sev*12);i++) {
+        const fx=((i*193+90)%680)+60, fy=((i*137+70)%380)+60;
+        if (i%3===0){ sctx.lineWidth=3; sctx.beginPath(); sctx.moveTo(fx,fy); sctx.bezierCurveTo(fx+18,fy-14,fx+32,fy+18,fx+46,fy-4); sctx.stroke(); }
+        else { sctx.beginPath(); sctx.arc(fx,fy,4+(i%5)*2.2,0,Math.PI*2); sctx.fill(); }
+      }
+    } else {
+      sctx.filter = `blur(${(sev*4.5).toFixed(1)}px)`; sctx.drawImage(disClean, 0, 0); sctx.filter='none';
+      sctx.fillStyle = `rgba(255,255,255,${(sev*0.24).toFixed(2)})`; sctx.fillRect(0, 0, w, h);
+    }
+    sctx.restore();
+  }
+
+  // ===== 05. MYOPIA CONTROL & COLOR VISION =====
+  let mcMode = 'control', cvdMode = 'normal';
+  document.querySelectorAll('#myoCtrlPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#myoCtrlPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); mcMode = b.dataset.mc; renderMyopiaControl();
+  }));
+  function renderMyopiaControl() {
+    document.getElementById('myoCtrlBadge').textContent = mcMode === 'control' ? '근시 억제 설계' : '일반 단초점';
+    const svg = document.getElementById('myoCtrlSvg');
+    if (mcMode === 'single') {
+      svg.innerHTML = `
+        <circle cx="255" cy="92" r="64" fill="#183259" stroke="#DCE7F5" stroke-width="3"/>
+        <path d="M 294 40 A 64 64 0 0 1 294 144" fill="none" stroke="#FF8B7A" stroke-width="4.5"/>
+        <path d="M 15 62 L 160 62 L 336 92" stroke="#F6D58D" stroke-width="2.2" fill="none"/>
+        <path d="M 15 122 L 160 122 L 336 92" stroke="#F6D58D" stroke-width="2.2" fill="none"/>
+        <path d="M 15 92 L 319 92" stroke="#46E0A0" stroke-width="2.4" fill="none"/>
+        <rect x="148" y="34" width="12" height="116" rx="6" fill="rgba(143,226,251,0.45)" stroke="#8FE2FB" stroke-width="2"/>
+        <text x="20" y="28" fill="#F6D58D" font-size="13" font-weight="700">주변부 빛이 망막 뒤에 맺힘 → 안구 길이 성장 자극</text>`;
+      document.getElementById('myoCtrlExplain').innerHTML = '<strong>일반 단초점 렌즈</strong>는 중심 시력은 또렷하게 맞추지만, 주변부 빛이 망막 뒤에 맺혀 성장기 아이의 안축장(눈 길이)이 길어지는 신호를 줄 수 있습니다.';
+    } else {
+      svg.innerHTML = `
+        <circle cx="255" cy="92" r="64" fill="#183259" stroke="#DCE7F5" stroke-width="3"/>
+        <path d="M 294 40 A 64 64 0 0 1 294 144" fill="none" stroke="#FF8B7A" stroke-width="4.5"/>
+        <path d="M 15 62 L 160 62 L 288 86" stroke="#8FE2FB" stroke-width="2.4" fill="none"/>
+        <path d="M 15 122 L 160 122 L 288 98" stroke="#8FE2FB" stroke-width="2.4" fill="none"/>
+        <path d="M 15 92 L 319 92" stroke="#46E0A0" stroke-width="2.6" fill="none"/>
+        <circle cx="288" cy="86" r="5" fill="#8FE2FB"/><circle cx="288" cy="98" r="5" fill="#8FE2FB"/><circle cx="318" cy="92" r="5.5" fill="#46E0A0"/>
+        <rect x="148" y="34" width="12" height="116" rx="6" fill="rgba(246,213,141,0.42)" stroke="#F6D58D" stroke-width="2"/>
+        <text x="20" y="28" fill="#8FE2FB" font-size="13" font-weight="700">주변부 빛을 망막 앞에 배치 → 근시 진행 완화 원리</text>`;
+      document.getElementById('myoCtrlExplain').innerHTML = '<strong>근시 억제 렌즈</strong>는 중심은 1.0처럼 선명하게 보게 하면서, 주변부 특수 구역으로 빛을 망막 앞에 맺히게 해 <strong>안축장 성장 속도를 늦추는</strong> 원리를 씁니다.';
+    }
+  }
+
+  document.querySelectorAll('#cvdPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#cvdPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); cvdMode = b.dataset.cvd; renderCvd();
+  }));
+  const cvdMatrices = {
+    normal: [1,0,0, 0,1,0, 0,0,1],
+    protan: [0.567,0.433,0, 0.558,0.442,0, 0,0.242,0.758],
+    deutan: [0.625,0.375,0, 0.700,0.300,0, 0,0.300,0.700],
+    tritan: [0.950,0.050,0, 0,0.433,0.567, 0,0.475,0.525]
+  };
+  const cvdText = {
+    normal:'<strong>정상 색각</strong>: 빨강·초록·노랑·파랑 신호등과 과일 색이 또렷하게 구분됩니다.',
+    protan:'<strong>적색약(제1색각)</strong>: 빨강이 어둡고 녹색·갈색과 헷갈리기 쉬워 신호등 적색과 과일 익음 구분이 어렵습니다.',
+    deutan:'<strong>녹색약(제2색각)</strong>: 가장 흔한 유형으로 빨강·주황·초록 계열이 비슷하게 보입니다.',
+    tritan:'<strong>청황색약(제3색각)</strong>: 파랑과 초록, 노랑과 분홍 구분이 흐려지는 드문 유형입니다.'
+  };
+  function renderCvd() {
+    const c = document.getElementById('cvdCanvas'), ctx = c.getContext('2d'), w = 700, h = 360;
+    ctx.fillStyle = '#132238'; ctx.fillRect(0, 0, w, h);
+    // Swatch palette + traffic light + apples
+    const colors = [
+      ['#E63946','빨강'],['#F4A261','주황'],['#E9C46A','노랑'],
+      ['#2A9D8F','초록'],['#264653','청록'],['#3A86FF','파랑'],['#9B5DE5','보라']
+    ];
+    colors.forEach(([col, nm], i) => {
+      const x = 36 + i*92;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, 38, 76, 86, 12); ctx.fill();
+      ctx.fillStyle = '#DCE7F5'; ctx.font = 'bold 14px Pretendard, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(nm, x+38, 148);
+    });
+    // Traffic lights
+    ctx.fillStyle = '#1E293B'; ctx.beginPath(); ctx.roundRect(60, 190, 260, 96, 18); ctx.fill();
+    [['#FF4444',112],['#FFD166',190],['#06D6A0',268]].forEach(([col,cx])=>{
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, 238, 28, 0, Math.PI*2); ctx.fill();
+    });
+    // Fruits (red & green apples)
+    ctx.fillStyle = '#D62828'; ctx.beginPath(); ctx.arc(465, 240, 44, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#52B788'; ctx.beginPath(); ctx.arc(585, 240, 44, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 14px Pretendard, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('신호등 예시', 190, 322); ctx.fillText('빨간 사과 vs 초록 사과', 525, 322);
+
+    if (cvdMode !== 'normal') {
+      const img = ctx.getImageData(0, 0, w, h), d = img.data, m = cvdMatrices[cvdMode];
+      for (let i=0;i<d.length;i+=4) {
+        const r=d[i], g=d[i+1], b=d[i+2];
+        d[i] = Math.min(255, r*m[0]+g*m[1]+b*m[2]);
+        d[i+1] = Math.min(255, r*m[3]+g*m[4]+b*m[5]);
+        d[i+2] = Math.min(255, r*m[6]+g*m[7]+b*m[8]);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    document.getElementById('cvdExplain').innerHTML = cvdText[cvdMode];
+  }
+
+  // ===== 06. THICKNESS + VERTEX + COATINGS =====
+  let lensDesign = 'asph';
+  const thickPower = document.getElementById('thickPower'), thickSize = document.getElementById('thickSize');
+  document.querySelectorAll('#designPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#designPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); lensDesign = b.dataset.design;
+    document.getElementById('thickDesignBadge').textContent = b.textContent; renderThickness();
+  }));
+  thickPower.addEventListener('input', renderThickness);
+  thickSize.addEventListener('input', renderThickness);
+
+  function renderThickness() {
+    const D = Number(thickPower.value), sz = Number(thickSize.value);
+    document.getElementById('thickPowerVal').textContent = (D>0?'+':'') + D.toFixed(2) + ' D';
+    document.getElementById('thickSizeVal').textContent = sz + ' mm';
+    const indices = [{n:1.50,name:'중굴절 기본'},{n:1.56,name:'중굴절'},{n:1.60,name:'고굴절'},{n:1.67,name:'초고굴절'},{n:1.74,name:'양면초고굴절'}];
+    const dm = lensDesign==='sph'?1:lensDesign==='asph'?0.86:0.76, r = sz/2;
+    document.getElementById('thickGrid').innerHTML = indices.map(it => {
+      const sag = Math.abs(D)*r*r/(2000*(it.n-1))*dm;
+      const eMm = D<0?1.3+sag:1.1, cMm = D>0?1.4+sag:1.3, mMm = Math.max(eMm,cMm);
+      const wt = Math.round((eMm+cMm)*(sz/50)*(it.n===1.74?3.9:it.n===1.67?3.7:3.5));
+      const sc = 6.2, ePx = Math.min(26,Math.max(5,eMm*sc)), cPx = Math.min(26,Math.max(5,cMm*sc));
+      const best = (Math.abs(D)>=5&&it.n===1.74)||(Math.abs(D)>=3&&Math.abs(D)<5&&it.n===1.67)||(Math.abs(D)<3&&it.n===1.60);
+      const pathD = D<0?`M ${50-ePx} 8 Q ${50-cPx*0.4} 42 ${50-ePx} 76 L ${50+ePx} 76 Q ${50+cPx*0.4} 42 ${50+ePx} 8 Z`:D>0?`M ${50-ePx*0.65} 8 Q ${50-cPx} 42 ${50-ePx*0.65} 76 L ${50+ePx*0.65} 76 Q ${50+cPx} 42 ${50+ePx*0.65} 8 Z`:`M 44 8 L 56 8 L 56 76 L 44 76 Z`;
+      return `<div class="thick-card ${best?'best':''}"><div class="idx">${it.n.toFixed(2)}</div><div class="lbl">${it.name}${best?' ★추천':''}</div><svg viewBox="0 0 100 84" width="84" height="72"><path d="${pathD}" fill="rgba(143,226,251,0.52)" stroke="#8FE2FB" stroke-width="2"/></svg><div class="mm">${mMm.toFixed(1)} mm</div><div class="wt">예상 ${wt}g</div></div>`;
+    }).join('');
+  }
+
+  const vtxIn = document.getElementById('vtxIn');
+  vtxIn.addEventListener('input', renderVertex);
+  function renderVertex() {
+    const F = Number(vtxIn.value);
+    const Fc = F / (1 - 0.012 * F);
+    const rnd = Math.round(Fc * 4) / 4;
+    document.getElementById('vtxInVal').textContent = (F>0?'+':'') + F.toFixed(2) + ' D';
+    document.getElementById('vtxSpec').textContent = (F>0?'+':'') + F.toFixed(2) + ' D';
+    document.getElementById('vtxCl').textContent = (rnd>0?'+':'') + rnd.toFixed(2) + ' D';
+  }
+
+  let coatMode = 'ar';
+  const photoUv = document.getElementById('photoUv');
+  setupCompare('coatCompare', 'coatOverlay', 'coatDivider', 'coatHandle');
+  document.querySelectorAll('#coatPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#coatPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); coatMode = b.dataset.coat;
+    document.getElementById('photoUvGroup').classList.toggle('hidden', coatMode !== 'photo');
+    renderCoat();
+  }));
+  photoUv.addEventListener('input', renderCoat);
+
+  function renderCoat() {
+    const b = document.getElementById('coatBeforeCanvas'), a = document.getElementById('coatAfterCanvas');
+    const bctx = b.getContext('2d'), actx = a.getContext('2d'), w = 800, h = 500;
+    const uv = Number(photoUv.value)/100;
+    document.getElementById('photoUvVal').textContent = Math.round(uv*100) + '%';
+    const titleEl = document.getElementById('coatTitle'), lTag = document.getElementById('coatLeftTag'), rTag = document.getElementById('coatRightTag'), exp = document.getElementById('coatExplain');
+    if (coatMode === 'ar') {
+      titleEl.textContent='일반 코팅 vs 무반사(AR) 코팅'; lTag.textContent='무코팅 / 반사 심함'; rTag.textContent='무반사(AR) 선명';
+      drawScene(actx, w, h, 'driving'); bctx.drawImage(a, 0, 0);
+      bctx.fillStyle='rgba(255,255,255,0.22)'; bctx.beginPath(); bctx.moveTo(w*0.1,0); bctx.lineTo(w*0.42,0); bctx.lineTo(w*0.15,h); bctx.lineTo(-w*0.1,h); bctx.fill();
+      bctx.fillStyle='rgba(255,244,180,0.42)'; bctx.beginPath(); bctx.arc(w*0.32,h*0.44,72,0,Math.PI*2); bctx.fill();
+      exp.innerHTML='<strong>무반사(AR) 코팅</strong>은 렌즈 표면 반사를 줄여 야간 헤드라이트 번짐을 완화하고 눈이 더 또렷하게 보입니다.';
+    } else if (coatMode === 'polarized') {
+      titleEl.textContent='일반 선글라스 vs 편광 렌즈'; lTag.textContent='일반 (난반사 눈부심)'; rTag.textContent='편광 (난반사 제거)';
+      drawScene(actx, w, h, 'street'); actx.fillStyle='rgba(35,30,20,0.24)'; actx.fillRect(0,0,w,h); bctx.drawImage(a,0,0);
+      const g=bctx.createLinearGradient(0,h*0.56,0,h); g.addColorStop(0,'rgba(255,255,255,0.68)'); g.addColorStop(1,'rgba(255,255,255,0.08)');
+      bctx.fillStyle=g; bctx.fillRect(0,h*0.56,w,h*0.44);
+      exp.innerHTML='<strong>편광 렌즈</strong>는 젖은 도로·본넷·수면의 수평 난반사를 차단해 주간 운전·낚시·골프 대비감이 뛰어납니다.';
+    } else if (coatMode === 'photo') {
+      titleEl.textContent='투명 렌즈 vs 변색 렌즈'; lTag.textContent='일반 투명 렌즈'; rTag.textContent=`변색 농도 ${Math.round(uv*82)}%`;
+      drawScene(bctx, w, h, 'street'); actx.drawImage(b,0,0);
+      actx.fillStyle=`rgba(22,26,34,${(uv*0.68).toFixed(2)})`; actx.fillRect(0,0,w,h);
+      exp.innerHTML='<strong>변색 렌즈</strong>는 야외 자외선을 받으면 자동으로 선글라스처럼 어두워집니다. 일반 차 유리 안에서는 진해지지 않을 수 있습니다.';
+    } else {
+      titleEl.textContent='일반 투명 vs 블루라이트 차단'; lTag.textContent='일반 투명'; rTag.textContent='블루라이트 차단';
+      drawScene(bctx, w, h, 'office'); actx.drawImage(b,0,0);
+      actx.fillStyle='rgba(255,224,150,0.18)'; actx.fillRect(0,0,w,h);
+      exp.innerHTML='<strong>블루라이트 차단 렌즈</strong>는 모니터 사용이 잦은 분께 선호되나, 미세한 따뜻한 색감이 돌 수 있어 디자인 작업 시 미리 안내합니다.';
+    }
+  }
+
+  // ===== 07. NOTES & SUMMARY =====
+  const checkKeys = ['pal_f1','pal_f2','pal_f3','pal_f4','pal_f5','bino_c1','bino_c2','bino_c3','bino_c4','life_drive','life_pc','life_read','life_out','life_other','life_kid'];
+  const checkLabels = {
+    pal_f1:'다초점 울렁거림', pal_f2:'PC 볼 때 턱 치켜듦', pal_f3:'근거리 구간 좁음', pal_f4:'계단 내려갈 때 불안', pal_f5:'아이포인트·경사각 불일치 의심',
+    bino_c1:'글자 겹침/줄 놓침', bino_c2:'피곤하면 한쪽 눈 감기', bino_c3:'눈 뻐근함/두통', bino_c4:'원근·입체감 어려움',
+    life_drive:'야간·장거리 운전', life_pc:'장시간 모니터/PC', life_read:'독서·스마트폰 근거리', life_out:'야외·레저 활동', life_other:'타매장 실패 안경 재상담', life_kid:'성장기 아이 첫 안경·관리'
+  };
+  function loadChecks() {
+    document.querySelectorAll('.check-item').forEach(btn => {
+      const on = localStorage.getItem('gf_chk_'+btn.dataset.key) === '1';
+      btn.classList.toggle('checked', on); btn.querySelector('.check-box').textContent = on?'✓':'';
+    });
+  }
+  document.querySelectorAll('.check-item').forEach(btn => btn.addEventListener('click', () => {
+    const k='gf_chk_'+btn.dataset.key, next=!btn.classList.contains('checked');
+    localStorage.setItem(k, next?'1':'0');
+    btn.classList.toggle('checked', next); btn.querySelector('.check-box').textContent = next?'✓':''; renderSummary();
+  }));
+  const custLabelEl = document.getElementById('custLabel'), custMemoEl = document.getElementById('custMemo');
+  custLabelEl.value = localStorage.getItem('gf_cust_label')||'';
+  custMemoEl.value = localStorage.getItem('gf_cust_memo')||'';
+  custLabelEl.addEventListener('input', () => { localStorage.setItem('gf_cust_label', custLabelEl.value); renderSummary(); });
+  custMemoEl.addEventListener('input', () => { localStorage.setItem('gf_cust_memo', custMemoEl.value); renderSummary(); });
+  let selectedBudget = localStorage.getItem('gf_budget') || '중간·밸런스형';
+  const applyBudget = () => document.querySelectorAll('#budgetPills .pill').forEach(b=>b.classList.toggle('active', b.dataset.budget===selectedBudget));
+  applyBudget();
+  document.querySelectorAll('#budgetPills .pill').forEach(b => b.addEventListener('click', () => {
+    selectedBudget = b.dataset.budget; localStorage.setItem('gf_budget', selectedBudget); applyBudget(); renderSummary();
+  }));
+  function renderSummary() {
+    const picked = checkKeys.filter(k=>localStorage.getItem('gf_chk_'+k)==='1').map(k=>checkLabels[k]);
+    document.getElementById('summaryText').textContent = [
+      `[글라스패밀리 군포 산본점 상담 요약]`,
+      `• 고객 구분: ${custLabelEl.value.trim()||'(미입력)'}`,
+      `• 예산 방향: ${selectedBudget}`,
+      `• 체크 항목: ${picked.length?picked.join(', '):'없음'}`,
+      custMemoEl.value.trim()?`• 상담 메모:\n${custMemoEl.value.trim()}`:`• 상담 메모: (미입력)`,
+      ``,
+      `내 가족이 쓰는 안경, 안경가족 글라스패밀리`,
+      `산본천로 201 1층 · ☎ 031-398-2247 · ★4.48 (리뷰 946)`
+    ].join('\n');
+  }
+  const resetConfirm = document.getElementById('resetConfirm');
+  document.getElementById('resetBtn').addEventListener('click', () => resetConfirm.classList.remove('hidden'));
+  document.getElementById('resetCancelBtn').addEventListener('click', () => resetConfirm.classList.add('hidden'));
+  document.getElementById('resetOkBtn').addEventListener('click', () => {
+    checkKeys.forEach(k=>localStorage.removeItem('gf_chk_'+k));
+    localStorage.removeItem('gf_cust_label'); localStorage.removeItem('gf_cust_memo'); localStorage.removeItem('gf_budget');
+    custLabelEl.value=''; custMemoEl.value=''; selectedBudget='중간·밸런스형'; applyBudget(); loadChecks(); renderSummary(); resetConfirm.classList.add('hidden');
+  });
+
+  // ===== 08. FACE SHAPE & FRAME FITTING =====
+  let faceShape = 'round', fitSymptom = 'slip';
+  const facePaths = {
+    round: 'M 130 46 C 192 46 222 98 222 154 C 222 216 182 262 130 262 C 78 262 38 216 38 154 C 38 98 68 46 130 46 Z',
+    square: 'M 60 58 Q 130 36 200 58 Q 224 68 224 110 L 222 208 Q 220 250 184 258 L 76 258 Q 40 250 38 208 L 36 110 Q 36 68 60 58 Z',
+    long: 'M 130 32 C 182 32 210 84 210 150 C 210 228 176 276 130 276 C 84 276 50 228 50 150 C 50 84 78 32 130 32 Z',
+    oval: 'M 130 40 C 188 40 216 92 216 150 C 216 206 188 248 150 262 Q 130 268 110 262 C 72 248 44 206 44 150 C 44 92 72 40 130 40 Z',
+    heart: 'M 130 44 C 190 42 226 84 222 130 C 216 178 184 248 130 274 C 76 248 44 178 38 130 C 34 84 70 46 130 44 Z'
+  };
+  const faceData = {
+    round: {
+      label: '둥근형', desc: '볼과 턱선이 부드럽고 얼굴 길이와 폭이 비슷한 편',
+      good: { type: 'square', name: '스퀘어 · 각진 사각 테', reason: '각진 모서리와 직선 라인이 둥근 윤곽에 대비를 주어 얼굴이 더 갸름하고 또렷해 보여요. 브리지가 각진 디자인이면 더 좋아요.' },
+      bad: { type: 'smallround', name: '작은 원형 테', reason: '둥근 테가 둥근 얼굴 윤곽을 그대로 따라가 얼굴이 더 동글동글해 보일 수 있어요.' },
+      tip: '테 가로폭은 얼굴 폭과 비슷하게(조금 넓어도 좋아요), 코받침이 있는 조절형 테를 고르면 들뜸을 줄일 수 있어요.'
+    },
+    square: {
+      label: '각진형', desc: '이마·광대·턱선의 각이 뚜렷하고 가로 폭이 강조된 편',
+      good: { type: 'round', name: '라운드 · 보스턴(둥근 테)', reason: '부드러운 곡선과 둥근 렌즈가 강한 턱선·이마 각을 완화해 얼굴 인상이 한결 부드러워 보여요.' },
+      bad: { type: 'square', name: '각진 스퀘어 테', reason: '각진 테가 얼굴의 각진 선을 더 강조해 딱딱하고 커 보일 수 있어요.' },
+      tip: '살짝 둥근 타원형이나 아래로 갈수록 둥근 보스턴이 좋고, 두꺼운 각진 뿔테보다 얇은 메탈·슬림 테가 부드러움을 더해요.'
+    },
+    long: {
+      label: '긴형', desc: '세로 길이가 가로 폭보다 길고 턱선이 길게 느껴지는 편',
+      good: { type: 'oversized', name: '오버사이즈 · 세로로 높은 스퀘어', reason: '세로로 높고 큰 렌즈가 얼굴 중간을 채워 가로 방향 여백을 만들어 주고, 긴 얼굴이 짧고 균형 있게 보여요.' },
+      bad: { type: 'narrow', name: '납작하고 좁은 사각 테', reason: '세로 폭이 좁은 테는 얼굴 길이를 가려주지 못해 얼굴이 더 길어 보일 수 있어요.' },
+      tip: '렌즈 세로 높이가 40mm 이상이거나 브로우라인·오버사이즈처럼 눈썹 라인을 강조하는 테가 유리해요.'
+    },
+    oval: {
+      label: '계란형', desc: '이마와 턱이 조화롭고 균형이 좋아 다양한 테가 어울리는 얼굴형',
+      good: { type: 'boston', name: '보스턴 · 웰링턴', reason: '이미 균형이 좋은 얼굴형이라 대부분의 테가 잘 어울려요. 그중 보스턴·웰링턴이 자연스럽게 얼굴선을 따라가요.' },
+      bad: { type: 'toowide', name: '얼굴보다 지나치게 넓은 오버사이즈', reason: '테가 얼굴 폭보다 크게 넘어가면 눈동자 위치가 흐트러져 비율이 어색해 보일 수 있어요.' },
+      tip: '황금형이라 강한 캐릭터 테·두꺼운 테도 소화 가능! 얼굴 폭과 같은 렌즈 폭, 동공이 렌즈 중앙에 오는지 확인하세요.'
+    },
+    heart: {
+      label: '역삼각형', desc: '이마·광대가 넓고 턱으로 갈수록 좁아지는 편',
+      good: { type: 'halfrim', name: '하금테 · 보스턴', reason: '아래쪽에 무게가 실리는 하금테·둥근 테가 넓은 이마는 덜어 주고 좁은 턱에 시각적 균형을 맞춰 줘요.' },
+      bad: { type: 'browline', name: '위가 무거운 브로우라인 · 캣아이', reason: '윗부분이 강조되는 테는 넓은 이마·광대를 더 넓어 보이게 할 수 있어요.' },
+      tip: '아래로 갈수록 테가 보이거나 둥근 설계, 코받침이 있는 얇은 테가 이마 폭을 완화해 줘요.'
+    }
+  };
+
+  function frameSvgMarkup(type, color) {
+    const fill = 'rgba(143,226,251,0.10)';
+    const g = (inner) => `<g transform="translate(130,150)" fill="${fill}" stroke="${color}" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">${inner}</g>`;
+    if (type === 'square') return g(`
+      <rect x="-86" y="-27" width="72" height="54" rx="9"/>
+      <rect x="14" y="-27" width="72" height="54" rx="9"/>
+      <path d="M -14 -18 Q 0 -24 14 -18" fill="none"/>
+      <path d="M -86 -14 L -98 -12 M 86 -14 L 98 -12" fill="none" stroke-width="3"/>`);
+    if (type === 'round') return g(`
+      <ellipse cx="-50" cy="0" rx="35" ry="35"/>
+      <ellipse cx="50" cy="0" rx="35" ry="35"/>
+      <path d="M -15 -16 Q 0 -22 15 -16" fill="none"/>
+      <path d="M -85 -10 L -97 -8 M 85 -10 L 97 -8" fill="none" stroke-width="3"/>`);
+    if (type === 'boston') return g(`
+      <path d="M -84 -26 Q -50 -34 -16 -26 Q -10 4 -28 24 Q -50 38 -72 24 Q -90 4 -84 -26 Z"/>
+      <path d="M 16 -26 Q 50 -34 84 -26 Q 90 4 72 24 Q 50 38 28 24 Q 10 4 16 -26 Z"/>
+      <path d="M -16 -22 Q 0 -28 16 -22" fill="none"/>
+      <path d="M -84 -12 L -96 -10 M 84 -12 L 96 -10" fill="none" stroke-width="3"/>`);
+    if (type === 'halfrim') return `<g transform="translate(130,150)">
+      <path d="M -86 -24 Q -50 -36 -14 -24 M 14 -24 Q 50 -36 86 -24" fill="none" stroke="${color}" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M -14 -24 Q 0 -31 14 -24" fill="none" stroke="${color}" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M -86 -24 Q -90 8 -68 26 Q -50 36 -32 24 Q -10 8 -14 -24 M 14 -24 Q 10 8 32 24 Q 50 36 68 26 Q 90 8 86 -24" fill="${fill}" stroke="#DCE7F5" stroke-width="1.6"/>
+      <path d="M -86 -16 L -98 -14 M 86 -16 L 98 -14" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>`;
+    if (type === 'oversized') return g(`
+      <rect x="-100" y="-34" width="88" height="68" rx="18"/>
+      <rect x="12" y="-34" width="88" height="68" rx="18"/>
+      <path d="M -12 -24 Q 0 -30 12 -24" fill="none"/>
+      <path d="M -100 -20 L -110 -18 M 100 -20 L 110 -18" fill="none" stroke-width="3"/>`);
+    if (type === 'toowide') return g(`
+      <rect x="-116" y="-34" width="96" height="68" rx="18"/>
+      <rect x="20" y="-34" width="96" height="68" rx="18"/>
+      <path d="M -20 -24 Q 0 -30 20 -24" fill="none"/>
+      <path d="M -116 -20 L -124 -18 M 116 -20 L 124 -18" fill="none" stroke-width="3"/>`);
+    if (type === 'narrow') return g(`
+      <rect x="-88" y="-15" width="74" height="30" rx="6"/>
+      <rect x="14" y="-15" width="74" height="30" rx="6"/>
+      <path d="M -14 -8 L 14 -8" fill="none"/>
+      <path d="M -88 -6 L -100 -4 M 88 -6 L 100 -4" fill="none" stroke-width="3"/>`);
+    if (type === 'browline') return `<g transform="translate(130,150)">
+      <path d="M -86 -22 Q -50 -32 -14 -22 M 14 -22 Q 50 -32 86 -22" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M -14 -22 Q 0 -29 14 -22" fill="none" stroke="${color}" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-86" y="-24" width="72" height="52" rx="10" fill="${fill}" stroke="${color}" stroke-width="2.2"/>
+      <rect x="14" y="-24" width="72" height="52" rx="10" fill="${fill}" stroke="${color}" stroke-width="2.2"/>
+      <path d="M -86 -16 L -98 -14 M 86 -16 L 98 -14" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>
+    </g>`;
+    if (type === 'smallround') return g(`
+      <ellipse cx="-44" cy="0" rx="27" ry="27"/>
+      <ellipse cx="44" cy="0" rx="27" ry="27"/>
+      <path d="M -17 -12 Q 0 -18 17 -12" fill="none"/>
+      <path d="M -71 -8 L -82 -6 M 71 -8 L 82 -6" fill="none" stroke-width="3"/>`);
+    return '';
+  }
+
+  function faceSvgContent(shape, frame, tone) {
+    const color = tone === 'good' ? '#F6D58D' : '#FF8B7A';
+    return `
+      <path d="${facePaths[shape]}" fill="rgba(220,231,245,0.08)" stroke="#9CB4D4" stroke-width="2.5"/>
+      <g fill="none" stroke="#DCE7F5" stroke-opacity="0.36" stroke-width="2" stroke-linecap="round">
+        <path d="M 92 130 Q 102 124 112 129"/><path d="M 148 129 Q 158 124 168 130"/>
+        <path d="M 130 150 Q 126 176 120 186 Q 130 190 140 186" stroke-opacity="0.28"/>
+        <path d="M 110 214 Q 130 224 150 214" stroke-opacity="0.32"/>
+      </g>
+      ${frameSvgMarkup(frame, color)}`;
+  }
+
+  function renderFace() {
+    const d = faceData[faceShape];
+    document.getElementById('faceBadge').textContent = d.label;
+    document.getElementById('faceGoodSvg').innerHTML = faceSvgContent(faceShape, d.good.type, 'good');
+    document.getElementById('faceBadSvg').innerHTML = faceSvgContent(faceShape, d.bad.type, 'bad');
+    document.getElementById('faceGoodName').textContent = d.good.name;
+    document.getElementById('faceBadName').textContent = d.bad.name;
+    document.getElementById('faceReason').innerHTML =
+      `<div style="font-weight:800;margin-bottom:7px;">${d.label} — ${d.desc}</div>` +
+      `<div style="margin-bottom:6px;"><strong style="color:var(--ok);">추천 · ${d.good.name}</strong><br>${d.good.reason}</div>` +
+      `<div><strong style="color:var(--danger);">피해야 할 테 · ${d.bad.name}</strong><br>${d.bad.reason}</div>`;
+    document.getElementById('faceTip').innerHTML = '<strong>안경사 한 줄 팁</strong><br>' + d.tip;
+  }
+  document.querySelectorAll('#facePills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#facePills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); faceShape = b.dataset.face; renderFace();
+  }));
+
+  const fitData = {
+    slip: {
+      label: '흘러내림',
+      cause: '코받침이 벌어져 코 위에서 미끄러지거나, 템플 끝이 귀 뒤를 충분히 잡지 못할 때, 테·렌즈가 무거울 때 자주 생겨요.',
+      check: ['코받침 간격: 코 양옆에 가볍게 닿을 만큼 좁히기', '템플 벤딩: 귀 뒤로 4~6mm 자연스럽게 내려오도록 각도 조정', '브리지 너비: 얼굴에 비해 넓으면 옆으로 흘러내림', '테 무게: 고굴절 렌즈·경량 소재로 가볍게'],
+      adjust: '코받침 간격을 좁히고 템플 끝 벤딩을 귀 모양에 맞춰 조여 주면 대부분 해결돼요. 실리콘 코받침·버텀헤드 교체도 도움이 됩니다.'
+    },
+    nosemark: {
+      label: '코자국',
+      cause: '코받침 간격이 좁거나 각도가 코 모양과 맞지 않아 한쪽에 압력이 집중될 때 생겨요. 렌즈가 두꺼울수록 무게 때문에 더 심해질 수 있어요.',
+      check: ['코받침 간격: 살짝 넓혀 압력 분산 (코자국이 깊으면 1~2mm)', '코받침 높이·각도: 코 옆면에 면으로 닿도록 틸트 조정', '코받침 소재: 실리콘·경량 코받침으로 교체', '렌즈 두께: 고굴절 비구면으로 무게 줄이기'],
+      adjust: '코받침 간격을 조금 넓히고 코 옆면에 평평하게 닿도록 각도를 맞춰 주세요. 티타늄 등 가벼운 테로 바꾸면 부담이 줄어요.'
+    },
+    ear: {
+      label: '귀 통증',
+      cause: '템플 길이가 짧거나 벤딩 각도가 과해 귀 위·귀 뒤를 세게 누를 때, 또는 좌우 귀 높이가 달라 한쪽만 누를 때 생겨요.',
+      check: ['템플 길이: 귀 뒤로 2~3mm 여유 있게', '벤딩 각도: 귀 모양을 따라 완만하게 완곡하게', '템플 소재: 가벼운 소재·실리콘 커버 사용', '좌우 균형: 양쪽 템플 벤딩 위치·각도 맞추기'],
+      adjust: '템플 끝을 귀 모양에 맞게 완만하게 구부려 압력을 줄여 주세요. 귀 뒤가 아프면 템플이 짧은 신호예요.'
+    },
+    lash: {
+      label: '속눈썹 닿음',
+      cause: '코받침 높이(렌즈가 앞으로 나오는 정도)가 낮아 렌즈 뒷면이 속눈썹에 닿을 때 생겨요. 렌즈 세로폭이 클수록 잘 생겨요.',
+      check: ['코받침 높이: 렌즈를 앞으로 1~2mm 올려 속눈썹과 간격 확보', '아시안 핏·조절형 코받침으로 높이 조절', '렌즈 세로폭: 필요하면 세로로 짧은 디자인 선택', '코받침 각도: 코 위에 안정적으로 앉도록 조정'],
+      adjust: '코받침 높이를 올려 렌즈를 얼굴에서 살짝 띄워 주면 속눈썹 닿음이 크게 줄어요. 속눈썹이 긴 분께 특히 도움이 됩니다.'
+    },
+    tilt: {
+      label: '기울어짐',
+      cause: '한쪽 귀가 조금 높거나 템플 벤딩 좌우가 다를 때, 코받침 간격이 비대칭일 때 안경이 한쪽으로 기울어 보여요.',
+      check: ['템플 벤딩: 좌우 귀 높이·각도에 맞춰 따로 조정', '코받침 간격: 좌우 대칭으로 맞추기', '브리지·힌지: 휘어짐·느슨함 점검', '아이포인트: 기울어진 상태가 아닌 정면 기준으로 재측정'],
+      adjust: '양쪽 템플을 각각 귀 높이에 맞춰 조정하면 수평이 맞아요. 기울어진 안경은 어지럼·피로의 원인이 되니 바로 맞춰 드려요.'
+    }
+  };
+  const fitHighlights = {
+    slip: ['pads', 'bridge', 'temple', 'bend'],
+    nosemark: ['pads', 'bridge'],
+    ear: ['temple', 'bend'],
+    lash: ['lenseH', 'lashes', 'pads'],
+    tilt: ['temple', 'bend', 'pads']
+  };
+
+  function fitSvgMarkup(hl) {
+    const G = '#F6D58D', B = '#8FE2FB', M = '#6E84A3';
+    const c = k => hl.includes(k) ? G : B;
+    const sw = k => hl.includes(k) ? 3.4 : 2.2;
+    const tx = k => hl.includes(k) ? G : '#DCE7F5';
+    const padFill = hl.includes('pads') ? 'rgba(246,213,141,0.35)' : 'rgba(220,231,245,0.18)';
+    return `
+      <path d="M 120 26 L 120 66 Q 118 100 104 118" fill="none" stroke="${M}" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M 136 26 L 136 66 Q 138 100 152 118" fill="none" stroke="${M}" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="33" y="56" width="74" height="66" rx="16" fill="rgba(143,226,251,0.08)" stroke="${B}" stroke-width="2.6"/>
+      <rect x="149" y="56" width="74" height="66" rx="16" fill="rgba(143,226,251,0.08)" stroke="${B}" stroke-width="2.6"/>
+      <path d="M 107 64 Q 128 54 149 64" fill="none" stroke="${c('bridge')}" stroke-width="${sw('bridge')}" stroke-linecap="round"/>
+      <ellipse cx="114" cy="88" rx="4.5" ry="11" transform="rotate(-16 114 88)" fill="${padFill}" stroke="${c('pads')}" stroke-width="${sw('pads')}"/>
+      <ellipse cx="142" cy="88" rx="4.5" ry="11" transform="rotate(16 142 88)" fill="${padFill}" stroke="${c('pads')}" stroke-width="${sw('pads')}"/>
+      <path d="M 33 70 L 18 68 M 223 70 L 238 68" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M 118 88 L 138 88" stroke="${c('pads')}" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <text x="128" y="20" text-anchor="middle" fill="${tx('bridge')}" font-size="11.5" font-weight="700">브리지 너비</text>
+      <text x="136" y="150" text-anchor="middle" fill="${tx('pads')}" font-size="11.5" font-weight="700">코받침 간격 · 높이</text>
+      <path d="M 128 138 L 128 100" stroke="${M}" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <path d="M 24 56 L 24 122 M 19 61 L 24 56 L 29 61 M 19 117 L 24 122 L 29 117" fill="none" stroke="${c('lenseH')}" stroke-width="${hl.includes('lenseH') ? 2.8 : 1.8}" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="66" y="176" text-anchor="middle" fill="${tx('lenseH')}" font-size="11.5" font-weight="700">렌즈 세로폭(림 높이)</text>
+      <path d="M 66 122 L 66 162" stroke="${M}" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="262" y1="12" x2="262" y2="192" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+      <circle cx="306" cy="92" r="21" fill="#183259" stroke="#DCE7F5" stroke-width="2.4"/>
+      <circle cx="315" cy="92" r="9" fill="#8FE2FB"/>
+      <circle cx="318" cy="89" r="2.5" fill="#FFFFFF" opacity="0.85"/>
+      <path d="M 322 80 L 331 74 M 326 88 L 336 86 M 322 100 L 331 106" fill="none" stroke="${c('lashes')}" stroke-width="${hl.includes('lashes') ? 2.8 : 1.8}" stroke-linecap="round"/>
+      <line x1="352" y1="44" x2="344" y2="140" stroke="${B}" stroke-width="4.5" stroke-linecap="round"/>
+      <text x="350" y="158" text-anchor="middle" fill="#B7C9E0" font-size="11" font-weight="700">렌즈</text>
+      <path d="M 350 52 L 414 58 Q 432 60 438 74 L 440 94" fill="none" stroke="${c('temple')}" stroke-width="${sw('temple')}" stroke-linecap="round"/>
+      <path d="M 430 62 Q 446 66 446 88 Q 444 106 430 108 Q 424 96 428 80" fill="rgba(220,231,245,0.08)" stroke="#9CB4D4" stroke-width="2"/>
+      <line x1="414" y1="58" x2="452" y2="58" stroke="${M}" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <path d="M 426 58 A 16 16 0 0 1 422 74" fill="none" stroke="${c('bend')}" stroke-width="${hl.includes('bend') ? 2.8 : 1.8}" stroke-linecap="round"/>
+      <text x="424" y="46" text-anchor="middle" fill="${tx('bend')}" font-size="11.5" font-weight="700">벤딩 각도</text>
+      <path d="M 424 50 L 421 56" stroke="${M}" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <path d="M 352 26 L 412 26 M 357 21 L 352 26 L 357 31 M 407 21 L 412 26 L 407 31" fill="none" stroke="${c('temple')}" stroke-width="${hl.includes('temple') ? 2.8 : 1.8}" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="384" y="15" text-anchor="middle" fill="${tx('temple')}" font-size="11.5" font-weight="700">템플 길이</text>
+      <text x="308" y="150" text-anchor="middle" fill="${tx('lashes')}" font-size="11.5" font-weight="700">속눈썹</text>
+      <path d="M 312 136 L 326 105" stroke="${M}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  }
+
+  function renderFit() {
+    const d = fitData[fitSymptom];
+    document.getElementById('fitBadge').textContent = d.label;
+    document.getElementById('fitSvg').innerHTML = fitSvgMarkup(fitHighlights[fitSymptom]);
+    document.getElementById('fitExplain').innerHTML =
+      `<strong>${d.label} — 원인</strong><br>${d.cause}<br><br><strong>점검 포인트</strong>` +
+      `<ul style="margin:6px 0 0;padding-left:18px;">${d.check.map(c => `<li style="margin-bottom:3px;">${c}</li>`).join('')}</ul>`;
+    document.getElementById('fitAdjust').innerHTML = '<strong>조정 한 줄</strong><br>' + d.adjust;
+  }
+  document.querySelectorAll('#fitPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#fitPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); fitSymptom = b.dataset.fit; renderFit();
+  }));
+
+  // ===== 09. SPHERICAL VS ASPHERIC DISTORTION =====
+  let distDesign = 'asph';
+  const distPower = document.getElementById('distPower');
+  const distDesignInfo = {
+    sph: { name: '구면', mult: 1, explain: '<strong>구면 렌즈</strong>는 앞뒷면이 모두 공 모양(구면)이에요. 중심은 선명하지만 주변부로 갈수록 굴절이 강해져 바둑판이 휘고(근시는 술통형, 원시는 실패형), 도수가 높을수록 두께·왜곡이 커져요.' },
+    asph: { name: '비구면', mult: 0.42, explain: '<strong>비구면 렌즈</strong>는 바깥면 곡률을 가장자리로 갈수록 완만하게 설계해 주변부 왜곡과 비점수차를 줄였어요. 같은 도수에서 구면보다 얇고 가벼우며, 특히 ±4.00D 이상 고도수에서 차이가 커요.' },
+    biasph: { name: '양면비구면', mult: 0.22, explain: '<strong>양면비구면 렌즈</strong>는 앞면·뒷면을 모두 비구면으로 설계해 주변부 왜곡을 가장 줄이고 렌즈를 더 얇고 평평하게 만든 설계예요. 고도수·난시·고굴절 소재와 함께 많이 사용해요.' }
+  };
+  document.querySelectorAll('#distPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#distPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); distDesign = b.dataset.dist; renderDistortion();
+  }));
+  distPower.addEventListener('input', renderDistortion);
+
+  function drawChecker(canvas, d, mult) {
+    const ctx = canvas.getContext('2d'), w = 400, h = 400, cx = 200, cy = 200;
+    const cols = 14, rows = 14, s0 = 140;
+    const absD = Math.abs(d);
+    const m = 1 / (1 - 0.012 * d);
+    const magK = d === 0 ? 0 : Math.sign(d) * 0.16 * Math.pow(absD / 10, 1.1) * mult;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0A1628'; ctx.fillRect(0, 0, w, h);
+    const pt = (i, j) => {
+      const u = i / cols * 2 - 1, v = j / rows * 2 - 1;
+      const r2 = u * u + v * v;
+      const f = m * (1 + magK * r2);
+      return [cx + u * s0 * f, cy + v * s0 * f];
+    };
+    for (let i = 0; i < cols; i++) {
+      for (let j = 0; j < rows; j++) {
+        const p00 = pt(i, j), p10 = pt(i + 1, j), p11 = pt(i + 1, j + 1), p01 = pt(i, j + 1);
+        ctx.beginPath();
+        ctx.moveTo(p00[0], p00[1]); ctx.lineTo(p10[0], p10[1]); ctx.lineTo(p11[0], p11[1]); ctx.lineTo(p01[0], p01[1]);
+        ctx.closePath();
+        const even = (i + j) % 2 === 0;
+        ctx.fillStyle = even ? 'rgba(143,226,251,0.72)' : 'rgba(16,34,60,0.95)';
+        ctx.fill();
+        ctx.strokeStyle = even ? 'rgba(220,231,245,0.35)' : 'rgba(110,132,163,0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.strokeStyle = '#F6D58D'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - 12, cy); ctx.lineTo(cx + 12, cy); ctx.moveTo(cx, cy - 12); ctx.lineTo(cx, cy + 12); ctx.stroke();
+    ctx.fillStyle = '#F6D58D'; ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function renderDistEye(d) {
+    const m = 1 / (1 - 0.012 * d);
+    const eyeScale = Math.max(0.55, Math.min(1.35, 1 + (m - 1) * 2.6));
+    const label = d < 0 ? '작아 보여요' : d > 0 ? '커 보여요' : '그대로';
+    const eyeColor = d < 0 ? '#8FE2FB' : d > 0 ? '#F6D58D' : '#46E0A0';
+    const eye = (ex, ey, s) => `<g transform="translate(${ex},${ey}) scale(${s})">
+      <path d="M -34 -4 Q -14 -26 0 -26 Q 16 -26 34 -4 Q 16 18 0 18 Q -16 18 -34 -4 Z" fill="#E9F1FA" stroke="#DCE7F5" stroke-width="2.2"/>
+      <circle cx="0" cy="-3" r="13" fill="${eyeColor}"/>
+      <circle cx="0" cy="-3" r="6.5" fill="#0E1F38"/>
+      <circle cx="-4" cy="-7" r="3" fill="#FFFFFF" opacity="0.85"/>
+      <path d="M -34 -4 Q 0 -36 34 -4" fill="none" stroke="#DCE7F5" stroke-width="2.6" stroke-linecap="round"/>
+    </g>`;
+    document.getElementById('distEyeSvg').innerHTML = `
+      <defs><clipPath id="distLensClip"><rect x="196" y="14" width="152" height="112" rx="26"/></clipPath></defs>
+      <rect x="10" y="14" width="160" height="112" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+      ${eye(90, 70, 1)}
+      <text x="90" y="146" text-anchor="middle" fill="#DCE7F5" font-size="12" font-weight="700">맨눈</text>
+      <rect x="196" y="14" width="152" height="112" rx="26" fill="rgba(143,226,251,0.07)" stroke="#8FE2FB" stroke-width="2.5"/>
+      <g clip-path="url(#distLensClip)">${eye(272, 70, eyeScale)}</g>
+      <text x="272" y="146" text-anchor="middle" fill="${eyeColor}" font-size="12" font-weight="700">안경 너머 · ${label} (체감 ×${eyeScale.toFixed(2)})</text>`;
+  }
+
+  function renderDistortion() {
+    const d = Number(distPower.value), info = distDesignInfo[distDesign];
+    const absD = Math.abs(d);
+    const m = 1 / (1 - 0.012 * d);
+    const dStr = (d > 0 ? '+' : '') + d.toFixed(2) + ' D';
+    document.getElementById('distPowerVal').textContent = dStr;
+    document.getElementById('distBadge').textContent = info.name + ' · ' + dStr;
+    document.getElementById('distSelLabel').innerHTML = info.name + ' <span>선택</span>';
+    drawChecker(document.getElementById('distSphCanvas'), d, 1);
+    drawChecker(document.getElementById('distSelCanvas'), d, info.mult);
+    const magTxt = '×' + m.toFixed(2);
+    document.getElementById('distMagVal').textContent = magTxt;
+    document.getElementById('distTypeVal').textContent = d === 0 ? '없음' : d < 0 ? '술통형' : '실패형';
+    document.getElementById('distRelVal').textContent = distDesign === 'sph' ? '기준 0%' : '-' + Math.round((1 - info.mult) * 100) + '%';
+    document.getElementById('distSphFoot').textContent = `상 배율 ${magTxt} · 왜곡 강도 100%`;
+    document.getElementById('distSelFoot').textContent = `상 배율 ${magTxt} · 왜곡 강도 ${Math.round(info.mult * 100)}%`;
+    document.getElementById('distExplain').innerHTML = info.explain;
+    let dynTip;
+    if (d === 0) dynTip = '도수를 움직여 근시(-)와 원시(+)에서 바둑판이 각각 술통형·실패형으로 반대 방향으로 휘는지 확인해 보세요.';
+    else if (absD >= 4) dynTip = '4.00D 이상 고도수에서는 구면과 비구면의 차이가 뚜렷해요. 고굴절(1.67~1.74) 비구면·양면비구면으로 만들면 얇고 가벼우면서 주변 왜곡을 줄일 수 있어요.';
+    else if (distDesign === 'sph') dynTip = '도수가 낮을 때는 구면도 무난하지만, 가장자리 두께·어지러움이 신경 쓰이면 비구면이 도움이 돼요.';
+    else dynTip = '현재 도수는 비구면 효과가 크지 않은 편이에요. 도수를 -4.00D 이상으로 올려 구면과의 차이를 비교해 보세요.';
+    document.getElementById('distTip').innerHTML = '<strong>안경사 한 줄 팁</strong><br>' + dynTip;
+    renderDistEye(d);
+  }
+
+  // ===== 10. UV SPECTRUM & AGE TIMELINE =====
+  let uvMode = 'uv400', ageKey = '40';
+  const uvData = {
+    general: { name: '일반 렌즈', color: '#9CB4D4',
+      explain: '<strong>UV 코팅이 없는 일반 렌즈</strong>는 280~320nm의 UV-B는 대부분 막지만, 피부 노화·백내장 등과 관련되는 UV-A(320~400nm)는 상당 부분 통과해요. 그래프에서 340~400nm 구간 차단율이 뚝 떨어지는 걸 볼 수 있어요.',
+      tip: '실내 위주라면 괜찮지만, 야외 활동·운전이 많다면 UV400 코팅이나 변색·선글라스로 UV-A까지 챙겨 주세요.' },
+    uv380: { name: 'UV380 렌즈', color: '#FF8B7A',
+      explain: '<strong>UV380 렌즈</strong>는 380nm까지 차단해요. 강조된 <strong>380~400nm UV-A 구간</strong>이 열려 있어 390nm 차단율이 0%예요. 실내 생활이 많으면 충분할 수 있지만 한낮 야외 노출이 길면 자외선이 일부 들어올 수 있어요.',
+      tip: '운전·등산·야외 활동이 많다면 380~400nm까지 막아 주는 UV400을 권장해요.' },
+    uv400: { name: 'UV400 렌즈', color: '#46E0A0',
+      explain: '<strong>UV400 렌즈</strong>는 400nm까지 차단해 <strong>380~400nm UV-A 구간도 100% 막아 줘요</strong>(390nm 차단율 100%). 자외선 차단의 일반적인 표준 기준처럼 쓰여요.',
+      tip: '야외 활동·운전·등산이 많다면 UV400 렌즈나 변색·편광 선글라스가 가장 안심이에요.' },
+    blue: { name: '블루라이트 차단 렌즈', color: '#B38BFF',
+      explain: '<strong>블루라이트 차단 렌즈</strong>는 UV400 차단에 더해 가시광선의 보라·파랑(약 400~450nm) 일부도 차단해요. 모니터·스마트폰 사용이 많은 분께 선호돼요.',
+      tip: '블루라이트 차단은 눈부심 완화에 도움이 될 수 있지만, 색감이 약간 따뜻해 보일 수 있어요.' },
+    photo: { name: '변색 렌즈', color: '#F6D58D',
+      explain: '<strong>변색 렌즈</strong>는 자외선을 받으면 색이 진해지는 렌즈예요. 자외선 차단력은 UV400 수준이며, 야외에서 선글라스처럼 착색되어 눈부심을 줄여 줘요.',
+      tip: '차 앞유리는 자외선을 일부 막아 변색이 더디거나 덜 진해질 수 있어요.' }
+  };
+  document.querySelectorAll('#uvPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#uvPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); uvMode = b.dataset.uv; renderUvSpectrum();
+  }));
+
+  function uvBlockRate(kind, wl) {
+    if (kind === 'general') {
+      if (wl <= 300) return 100;
+      if (wl <= 320) return 100 - (wl - 300) * 1.2;
+      if (wl <= 340) return 76 - (wl - 320) * 1.5;
+      if (wl <= 360) return 46 - (wl - 340) * 1.1;
+      if (wl <= 380) return 24 - (wl - 360) * 0.75;
+      if (wl <= 400) return 9 - (wl - 380) * 0.35;
+      return 0;
+    }
+    if (kind === 'uv380') {
+      if (wl <= 376) return 100;
+      if (wl <= 386) return 100 - (wl - 376) * 10;
+      return 0;
+    }
+    if (kind === 'uv400' || kind === 'photo') {
+      if (wl <= 396) return 100;
+      if (wl <= 406) return 100 - (wl - 396) * 10;
+      return 0;
+    }
+    if (wl <= 398) return 100;
+    if (wl <= 408) return 100 - (wl - 398) * 10;
+    if (wl <= 450) return Math.max(18, 48 - (wl - 408) * 0.75);
+    return 0;
+  }
+  function uvCurvePath(kind, X, Y, bold) {
+    const d = uvData[kind];
+    let path = '';
+    for (let wl = 280; wl <= 450; wl += 2) {
+      path += (wl === 280 ? 'M ' : 'L ') + X(wl).toFixed(1) + ' ' + Y(uvBlockRate(kind, wl)).toFixed(1) + ' ';
+    }
+    return `<path d="${path}" fill="none" stroke="${d.color}" stroke-width="${bold ? 3.8 : 1.8}" stroke-linejoin="round" stroke-linecap="round" opacity="${bold ? 1 : 0.28}"/>`;
+  }
+  function uvCurveArea(kind, X, Y, B) {
+    const d = uvData[kind];
+    let path = `M ${X(280).toFixed(1)} ${B} `;
+    for (let wl = 280; wl <= 450; wl += 2) path += 'L ' + X(wl).toFixed(1) + ' ' + Y(uvBlockRate(kind, wl)).toFixed(1) + ' ';
+    path += `L ${X(450).toFixed(1)} ${B} Z`;
+    return `<path d="${path}" fill="${d.color}" opacity="0.14"/>`;
+  }
+  function renderUvSpectrum() {
+    const svg = document.getElementById('uvChartSvg');
+    const L = 58, R = 700, T = 42, B = 280;
+    const X = wl => L + (wl - 280) / 170 * (R - L);
+    const Y = p => B - p / 100 * (B - T);
+    const keys = ['general', 'uv380', 'uv400', 'blue', 'photo'];
+    let s = '';
+    s += `<rect x="${X(280)}" y="${T}" width="${X(320) - X(280)}" height="${B - T}" fill="rgba(155,93,229,0.13)"/>`;
+    s += `<rect x="${X(320)}" y="${T}" width="${X(380) - X(320)}" height="${B - T}" fill="rgba(58,134,255,0.09)"/>`;
+    s += `<rect x="${X(380)}" y="${T}" width="${X(400) - X(380)}" height="${B - T}" fill="rgba(246,213,141,0.22)"/>`;
+    s += `<rect x="${X(400)}" y="${T}" width="${X(450) - X(400)}" height="${B - T}" fill="rgba(70,224,160,0.09)"/>`;
+    [0, 25, 50, 75, 100].forEach(p => {
+      s += `<line x1="${L}" y1="${Y(p)}" x2="${R}" y2="${Y(p)}" stroke="rgba(220,231,245,0.14)" stroke-width="1"/>`;
+      s += `<text x="${L - 8}" y="${Y(p) + 4}" text-anchor="end" fill="#A9BDD9" font-size="11">${p}%</text>`;
+    });
+    for (let wl = 280; wl <= 450; wl += 20) {
+      const x = X(wl);
+      s += `<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="rgba(220,231,245,0.10)" stroke-width="1"/>`;
+      s += `<text x="${x}" y="${B + 18}" text-anchor="middle" fill="#A9BDD9" font-size="11">${wl}</text>`;
+    }
+    s += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="rgba(220,231,245,0.35)" stroke-width="1.5"/>`;
+    s += `<line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="rgba(220,231,245,0.35)" stroke-width="1.5"/>`;
+    s += `<text x="${(X(280) + X(320)) / 2}" y="24" text-anchor="middle" fill="#C9B4FF" font-size="11" font-weight="700">UV-B</text>`;
+    s += `<text x="${(X(320) + X(380)) / 2}" y="24" text-anchor="middle" fill="#9CC4FF" font-size="11" font-weight="700">UV-A</text>`;
+    s += `<text x="${(X(380) + X(400)) / 2}" y="24" text-anchor="middle" fill="#F6D58D" font-size="10.5" font-weight="800">380~400nm</text>`;
+    s += `<text x="${(X(400) + X(450)) / 2}" y="24" text-anchor="middle" fill="#7CEBB8" font-size="10.5" font-weight="700">보라·파랑 가시광</text>`;
+    s += `<text x="${L}" y="326" fill="#DCE7F5" font-size="11.5" font-weight="700">파장 (nm)</text>`;
+    s += `<text x="${L - 8}" y="${T - 10}" text-anchor="end" fill="#DCE7F5" font-size="11.5" font-weight="700">차단율</text>`;
+    [380, 400].forEach(wl => {
+      s += `<line x1="${X(wl)}" y1="${T}" x2="${X(wl)}" y2="${B}" stroke="#F6D58D" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.85"/>`;
+    });
+    s += `<text x="${X(380) + 4}" y="${B - 6}" fill="#F6D58D" font-size="10.5" font-weight="700">380</text>`;
+    s += `<text x="${X(400) + 4}" y="${B - 6}" fill="#F6D58D" font-size="10.5" font-weight="700">400</text>`;
+    keys.filter(k => k !== uvMode).forEach(k => { s += uvCurvePath(k, X, Y, false); });
+    s += uvCurveArea(uvMode, X, Y, B);
+    s += uvCurvePath(uvMode, X, Y, true);
+    const p390 = uvBlockRate(uvMode, 390);
+    s += `<circle cx="${X(390)}" cy="${Y(p390)}" r="5.5" fill="${uvData[uvMode].color}" stroke="#0E1F38" stroke-width="2"/>`;
+    const my = Y(p390) < 90 ? Y(p390) + 22 : Y(p390) - 12;
+    s += `<text x="${X(390)}" y="${my}" text-anchor="middle" fill="${uvData[uvMode].color}" font-size="11" font-weight="800">390nm ${Math.round(p390)}%</text>`;
+    svg.innerHTML = s;
+    const d = uvData[uvMode];
+    document.getElementById('uvExplain').innerHTML = d.explain;
+    document.getElementById('uvTip').innerHTML = '<strong>안경사 한 줄 팁</strong><br>' + d.tip;
+  }
+
+  const ageData = {
+    '10': { label: '10대', sub: '성장기 근시 관리',
+      change: '성장기에는 안축장이 길어지며 근시가 빠르게 진행될 수 있어요. 칠판(먼 거리)과 스마트폰(가까운 거리)을 번갈아 보는 습관이 중요해요.',
+      check: '6개월~1년마다 시력·굴절(안축장) 점검. 칠판이 안 보이거나 두통·눈 찡그림이 있으면 안과 검진을 받으세요.',
+      lens: '근시 억제 렌즈(주변부 초점 제어), UV400 자외선 차단, 하루 2시간 이상 야외 활동, 30cm 이상 거리 두기.',
+      tags: ['근시 억제 렌즈', 'UV400', '안축장 점검'] },
+    '20': { label: '20대', sub: '디지털 눈 피로',
+      change: '스마트폰·모니터를 오래 봐 눈이 뻑뻑하고 무거워지기 쉬워요. 시력은 대체로 안정되지만 맞지 않는 도수·난시 방치는 두통의 원인이 될 수 있어요.',
+      check: '1~2년마다 시력·안과 기본 검진. 화면을 오래 볼 땐 20분마다 20초 이상 먼 곳을 바라보세요.',
+      lens: '블루라이트 차단은 선택 사항, 건조감이 있으면 콘택트렌즈 착용 시간을 줄이고 안경을 함께 쓰세요. 야외 UV400 습관화.',
+      tags: ['블루라이트 차단(선택)', 'UV400', '20-20-20 휴식'] },
+    '30': { label: '30대', sub: '건조증·VDT 증후군',
+      change: '업무로 인한 장시간 모니터·누적된 눈 피로로 안구건조증, 눈 뻐근함을 호소하는 시기예요. 조절력은 아직 충분한 편이에요.',
+      check: '2년에 1회 안과 검진. 눈이 자주 뻑뻑하거나 침침하면 안구건조증 상담을 받아 보세요.',
+      lens: 'PC 작업이 많으면 무반사(AR) 코팅·블루라이트 차단(선택), 야외 활동이 많으면 변색·UV400 렌즈.',
+      tags: ['AR 코팅', '블루라이트(선택)', '변색 렌즈'] },
+    '40': { label: '40대', sub: '초기 노안 시작',
+      change: '40대 중반부터 수정체 조절력이 줄며 가까운 글씨가 서서히 흐려지는 초기 노안이 시작돼요. 글씨를 멀리 놓고 보는 일이 늘어요.',
+      check: '1~2년에 1회 시력·안압·안저를 포함한 안과 검진. 녹내장·당뇨 가족력이 있으면 주기적으로 확인하세요.',
+      lens: '돋보기·오피스 렌즈·누진다초점 상담 시기예요. 아이포인트·정점간거리 정확한 측정이 가장 중요해요.',
+      tags: ['오피스 렌즈', '누진다초점', '안압·안저 검진'] },
+    '50': { label: '50대', sub: '다초점·눈부심 관리',
+      change: '노안이 자리 잡아 원거리·중간·근거리 시야를 함께 쓰는 일이 많아져요. 안구건조증이나 초기 백내장 변화가 나타나기도 해요.',
+      check: '1~2년에 1회 안과 검진(안압·안저·수정체). 눈부심·야간 운전 불편이 늘면 확인이 필요해요.',
+      lens: '누진다초점·오피스 렌즈, 편광·변색 선글라스로 눈부심 관리, UV400으로 자외선 차단.',
+      tags: ['누진다초점', '편광·변색', 'UV400'] },
+    '60': { label: '60대', sub: '백내장·황반 점검',
+      change: '백내장·녹내장·황반변성 같은 눈 질환 발생 가능성이 높아지는 시기예요. 시야가 뿌옇거나 빛이 번지고 야간 운전이 어려워질 수 있어요.',
+      check: '1년에 1회 이상 정기 안과 검진(안압·안저·수정체). 갑작스러운 시력 저하·커튼 가림은 즉시 안과 진료를 받으세요.',
+      lens: '넓은 시야의 누진다초점, 가볍고 잘 맞는 테, 눈부심을 줄이는 편광·변색 렌즈. 운전 시야를 꼭 확인하세요.',
+      tags: ['연 1회 안과 검진', '편광·변색', '넓은 시야 누진'] },
+    '70': { label: '70대', sub: '시력·시야 안전 관리',
+      change: '노화로 시력·대비감각·시야가 서서히 줄어 낙상·운전 위험이 커질 수 있어요. 작은 글씨와 계단 발밑을 특히 조심하세요.',
+      check: '1년에 1회 또는 눈 불편이 있을 때 수시로 안과 검진. 운전·보행에 시야가 충분한지 점검하세요.',
+      lens: '고대비·넓은 시야 렌즈, 가볍고 미끄러지지 않는 피팅. 필요하면 저시력 보조기 상담을 받아 보세요.',
+      tags: ['고대비 렌즈', '가벼운 테', '낙상 예방 시야'] }
+  };
+  document.querySelectorAll('#ageTrack .age-btn').forEach(b => b.addEventListener('click', () => {
+    ageKey = b.dataset.age; renderAge();
+  }));
+  function renderAge() {
+    const d = ageData[ageKey];
+    document.querySelectorAll('#ageTrack .age-btn').forEach(b => b.classList.toggle('active', b.dataset.age === ageKey));
+    document.getElementById('ageBadge').textContent = d.label + ' · ' + d.sub;
+    document.getElementById('ageCards').innerHTML =
+      `<div class="age-card"><div class="a-head">주요 시력 변화</div><p>${d.change}</p></div>` +
+      `<div class="age-card"><div class="a-head">권장 검진</div><p>${d.check}</p></div>` +
+      `<div class="age-card"><div class="a-head">렌즈 · 생활 포인트</div><p>${d.lens}</p></div>`;
+    document.getElementById('ageTags').innerHTML = d.tags.map(t => `<span class="age-tag">${t}</span>`).join('');
+  }
+
+  // ===== 11. CONTACT LENS OXYGEN Dk/t =====
+  let contactMode = 'si_daily';
+  const contactOrder = ['hydro', 'si_daily', 'si_month', 'rgp'];
+  const contactData = {
+    hydro: { name: '하이드로겔 (일반 소프트)', chartName: '하이드로겔(일반)', min: 15, max: 35, typical: 24, color: '#9CB4D4',
+      explain: '<strong>하이드로겔(일반 소프트렌즈)</strong>은 수분 함량이 높아 처음 착용감은 편안하지만 산소투과율(Dk/t)이 낮은 편이에요. 하루 8시간 이내 착용하고 충분히 눈을 쉬게 해 주세요.',
+      tip: '저렴하고 건조감이 적지만, 장시간·수면 착용은 각막에 산소가 부족해질 수 있어 권장되지 않아요.',
+      rows: { '착용 시간': '하루 8시간 이내 권장', '건조감': '수분 함량 높음 · 시간이 지나면 건조', '난시 교정': '토릭(난시용) 제품이 제한적', '위생 관리': '매일 세척·보관 · 1~3개월 주기 교체', '비용 특성': '초기·유지비가 비교적 저렴' } },
+    si_daily: { name: '실리콘 하이드로겔 · 원데이', chartName: '실리콘HG · 원데이', min: 80, max: 130, typical: 100, color: '#46E0A0',
+      explain: '<strong>실리콘 하이드로겔 원데이</strong>는 산소투과율이 높아 눈이 편하고, 매일 새 렌즈를 써 위생 관리가 가장 간편해요. 바쁜 직장인·학생·여행객에게 인기예요.',
+      tip: '매일 버리므로 단백질 침착·세척 부담이 없지만, 렌즈별 단가가 높아 월 비용이 더 들 수 있어요.',
+      rows: { '착용 시간': '하루 12~14시간 가능', '건조감': '실리콘HG 중 상대적으로 건조감 호소 있음', '난시 교정': '토릭 제품 선택 넓음', '위생 관리': '매일 버려 세척 불필요 · 관리가 가장 간편', '비용 특성': '월 환산 비용이 가장 높은 편' } },
+    si_month: { name: '실리콘 하이드로겔 · 한달용', chartName: '실리콘HG · 한달용', min: 100, max: 170, typical: 138, color: '#8FE2FB',
+      explain: '<strong>실리콘 하이드로겔 한달용</strong>은 산소투과율이 가장 좋은 편이고, 한달간 사용해 원데이보다 월 비용이 낮아요. 세척·단백질 제거 관리를 잘 해야 해요.',
+      tip: '착용감·경제성·산소투과율의 균형형! 렌즈 세정액과 제거 용액을 이용한 데일리 세척을 꼭 지켜 주세요.',
+      rows: { '착용 시간': '하루 12~14시간 가능 (수면 착용은 검사 후)', '건조감': '재질별 차이 있음 · 세정액 선택이 중요', '난시 교정': '토릭 제품 선택 넓음', '위생 관리': '매일 세척·단백질 제거 · 약 1개월 교체', '비용 특성': '원데이보다 월 비용이 경제적' } },
+    rgp: { name: 'RGP (하드)', chartName: 'RGP(하드)', min: 60, max: 160, typical: 110, color: '#F6D58D',
+      explain: '<strong>RGP(하드) 렌즈</strong>는 단단한 재질로 모양이 잘 변하지 않아 난시와 각막 불규칙이 있는 경우 교정에 유리하고, 산소투과율은 Dk(재질)·두께에 따라 차이가 커요.',
+      tip: '적응 기간(보통 1~2주)이 필요하고 이물감이 있을 수 있지만, 수명이 길고(1~2년 이상) 관리가 간편해 장기 비용이 낮아요.',
+      rows: { '착용 시간': '점진적 적응 필요 · 보통 하루 10~12시간', '건조감': '이물감·적응 기간 필요', '난시 교정': '각막 난시·불규칙 각막에 특히 유리', '위생 관리': '세척·통 회전 관리 · 수명 1~2년 이상', '비용 특성': '초기 비용 높지만 장기 유지비 낮음' } }
+  };
+  document.querySelectorAll('#contactPills .pill').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#contactPills .pill').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); contactMode = b.dataset.cl; renderContact();
+  }));
+  document.getElementById('contactCards').addEventListener('click', e => {
+    const card = e.target.closest('.ct-card'); if (!card) return;
+    contactMode = card.dataset.cl;
+    document.querySelectorAll('#contactPills .pill').forEach(x => x.classList.toggle('active', x.dataset.cl === contactMode));
+    renderContact();
+  });
+
+  function renderContactChart() {
+    const svg = document.getElementById('contactChartSvg');
+    const L = 132, R = 622, T = 26, B = 240;
+    const X = v => L + Math.min(v, 200) / 200 * (R - L);
+    const rowH = (B - T) / 4;
+    let s = '';
+    [0, 50, 100, 150, 200].forEach(v => {
+      s += `<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${B}" stroke="rgba(220,231,245,0.10)" stroke-width="1"/>`;
+      s += `<text x="${X(v)}" y="${B + 18}" text-anchor="middle" fill="#A9BDD9" font-size="11">${v}</text>`;
+    });
+    s += `<text x="${R}" y="${B + 36}" text-anchor="end" fill="#A9BDD9" font-size="10.5">Dk/t (×10⁻⁹ 단위) · 일반적인 범위 — 제품·재질·두께에 따라 다름</text>`;
+    [[24, '#F6D58D', '24 · 낮 착용 참고'], [87, '#FF8B7A', '87 · 수면 착용 참고']].forEach(([v, col, lab]) => {
+      s += `<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${B}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.85"/>`;
+      s += `<text x="${X(v) + 4}" y="${T - 8}" fill="${col}" font-size="10.5" font-weight="800">${lab}</text>`;
+    });
+    contactOrder.forEach((k, idx) => {
+      const d = contactData[k], sel = k === contactMode;
+      const cy = T + rowH * idx + rowH / 2;
+      if (sel) s += `<rect x="0" y="${T + rowH * idx + 2}" width="640" height="${rowH - 4}" rx="10" fill="rgba(246,213,141,0.07)"/>`;
+      s += `<text x="${L - 10}" y="${cy + 4}" text-anchor="end" fill="${sel ? '#F6D58D' : '#DCE7F5'}" font-size="${sel ? 12 : 11.5}" font-weight="800">${d.chartName}</text>`;
+      s += `<rect x="${X(0)}" y="${cy - 9}" width="${X(200) - X(0)}" height="18" rx="9" fill="rgba(255,255,255,0.06)"/>`;
+      const bx = X(d.min), bw = Math.max(8, X(d.max) - X(d.min));
+      s += `<rect x="${bx}" y="${cy - 11}" width="${bw}" height="22" rx="11" fill="${d.color}" opacity="${sel ? 0.34 : 0.14}" stroke="${d.color}" stroke-width="${sel ? 2.5 : 1.4}" stroke-opacity="${sel ? 1 : 0.6}"/>`;
+      s += `<circle cx="${X(d.typical)}" cy="${cy}" r="${sel ? 6 : 4.5}" fill="${d.color}" stroke="#0E1F38" stroke-width="2"/>`;
+      s += `<text x="${X(d.max) + 8}" y="${cy + 4}" fill="${sel ? '#FFFFFF' : '#DCE7F5'}" font-size="11.5" font-weight="700">약 ${d.min}~${d.max}</text>`;
+    });
+    s += `<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="rgba(220,231,245,0.35)" stroke-width="1.5"/>`;
+    svg.innerHTML = s;
+  }
+
+  function renderCornea() {
+    const d = contactData[contactMode];
+    const n = Math.round(6 + (d.typical / 170) * 22);
+    let dots = '';
+    for (let k = 0; k < n; k++) {
+      const x = 84 + ((k * 53) % 190);
+      const y = 24 + ((k * 37) % 72);
+      const inLens = y >= 42 && y <= 70;
+      dots += `<circle cx="${x}" cy="${y}" r="3.2" fill="${inLens ? '#8FE2FB' : '#DCE7F5'}" opacity="${inLens ? 0.55 : 0.95}"/>`;
+    }
+    document.getElementById('corneaSvg').innerHTML = `
+      <text x="180" y="18" text-anchor="middle" fill="#DCE7F5" font-size="11.5" font-weight="700">공기 중 산소 (O₂)</text>
+      ${dots}
+      <rect x="60" y="42" width="240" height="28" rx="14" fill="rgba(143,226,251,0.16)" stroke="#8FE2FB" stroke-width="2.5"/>
+      <text x="304" y="60" fill="#8FE2FB" font-size="11" font-weight="700">콘택트렌즈</text>
+      <line x1="60" y1="78" x2="300" y2="78" stroke="#8FE2FB" stroke-width="2" stroke-dasharray="4 3" opacity="0.7"/>
+      <text x="304" y="82" fill="#A9BDD9" font-size="10.5">눈물층</text>
+      <path d="M 72 88 Q 180 80 288 88 L 288 108 Q 180 116 72 108 Z" fill="rgba(255,139,122,0.28)" stroke="#FF8B7A" stroke-width="2.5"/>
+      <text x="180" y="103" text-anchor="middle" fill="#FFD0C8" font-size="11.5" font-weight="700">각막</text>
+      <rect x="72" y="116" width="216" height="34" rx="8" fill="rgba(30,70,120,0.22)"/>
+      <text x="180" y="137" text-anchor="middle" fill="#A9BDD9" font-size="11" font-weight="700">전방 → 수정체</text>
+      <path d="M 120 152 L 120 166 M 114 160 L 120 166 L 126 160 M 180 152 L 180 166 M 174 160 L 180 166 L 186 160 M 240 152 L 240 166 M 234 160 L 240 166 L 246 160" fill="none" stroke="#8FE2FB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+      <text x="180" y="190" text-anchor="middle" fill="#B7C9E0" font-size="10.5">${d.name} · Dk/t 약 ${d.min}~${d.max} — 산소가 렌즈를 통과해 각막으로 전달</text>`;
+  }
+
+  function renderContact() {
+    const d = contactData[contactMode];
+    document.getElementById('contactBadge').textContent = d.name;
+    document.getElementById('contactExplain').innerHTML = d.explain;
+    document.getElementById('contactTip').innerHTML = '<strong>안경사 한 줄 팁</strong><br>' + d.tip;
+    renderContactChart();
+    renderCornea();
+    document.getElementById('contactCards').innerHTML = contactOrder.map(k => {
+      const c = contactData[k], sel = k === contactMode;
+      return `<div class="ct-card ${sel ? 'sel' : ''}" data-cl="${k}">
+        <h4>${c.name}</h4>
+        <div class="ct-dk">Dk/t 약 ${c.min}~${c.max}</div>
+        ${Object.entries(c.rows).map(([rk, rv]) => `<div class="ct-row"><span class="k">${rk}</span><span>${rv}</span></div>`).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  // Initial Draw
+  loadChecks(); renderRefraction(); renderProgressive(); renderBinocular(); renderDisease(); renderMyopiaControl(); renderCvd(); renderThickness(); renderVertex(); renderCoat(); renderSummary();
+  renderFace(); renderFit(); renderDistortion(); renderUvSpectrum(); renderAge(); renderContact();
+})();
+</script>
+
+<script>
+/* PWA: 오프라인 캐시 서비스 워커 (consult/sw.js) */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
